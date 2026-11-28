@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
   .wrap { max-width: 1220px; }
-  @media (min-width: 640px) {
+  @media (min-width: 1000px) {
     .in-embed .embed-grid { display: grid; grid-template-columns: 225px 1fr; gap: 10px; align-items: start; }
     .in-embed .embed-grid > .panel { margin: 0; min-width: 0; }
     .in-embed .grid2 { grid-template-columns: 1fr; gap: 6px; }
@@ -62,10 +62,15 @@
   </div>
   <p class="lead">Nacrtaj konačni automat za zadani regularni izraz ili opis jezika. Provjera uspoređuje tvoj automat s traženim jezikom za sve nizove (produkt-automat) i pronalazi konkretan protuprimjer ako nešto ne štima.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Nacrtaj automat na platnu (dvoklik = novo stanje, „↗ Prijelaz“ spaja stanja), zatim „Provjeri automat“ — ako ne štima, dobit ćeš konkretan protuprimjer.</div>
+  </div>
+
   <div class="embed-grid">
   <section class="panel">
     <h2>1 · Zadatak</h2>
-    <div class="row" id="presets" style="gap:6px;margin-bottom:10px"></div>
+    <div class="row scrollrow" id="presets" style="gap:6px;margin-bottom:10px"></div>
     <div class="grid2">
       <div>
         <label for="re">Ciljani regularni izraz</label>
@@ -110,6 +115,7 @@
       <div id="trErr" class="err small" style="margin-top:4px" role="alert"></div>
     </div>
 
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot src"></i>polazno stanje novog prijelaza</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>odabrano</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>odabrani prijelaz</span></div>
     <div class="canvas-wrap">
       <svg id="canvas" viewBox="0 0 680 340" role="img" aria-label="Platno za crtanje automata">
         <defs>
@@ -160,6 +166,7 @@
       </div>
       <div id="solStepText" class="small" style="margin-bottom:6px"></div>
       <div class="gwrap" id="solGraph"></div>
+      <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
       <div class="tblwrap" id="solTbl"></div>
     </div>
   </details>

@@ -73,6 +73,11 @@
   </div>
   <p class="lead">Upišite mali program (ili učitajte primjer iz knjige) i pratite kako leksički analizator znak po znak grupira ulaz u leksičke jedinke, odbacuje bjeline i komentare, puni tablicu znakova i oporavlja se od nedozvoljenih znakova.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Upišite program ili odaberite primjer, zatim „Korak ▶“ — znak po znak (ili jedinku po jedinku) pratite grupiranje, tablice znakova i oporavak od pogrešaka.</div>
+  </div>
+
   <div class="panel">
     <div class="exrow" id="exrow"><b class="small">Primjeri:</b></div>
     <label for="src">Izvorni program (pri izmjeni teksta analiza se vraća na početak)</label>
@@ -93,6 +98,7 @@
       <input type="range" id="scrub" min="-1" max="0" value="-1" aria-label="Položaj u simulaciji">
       <span class="muted small mono" id="counter"></span>
     </div>
+    <div class="progress" style="margin-top:6px"><div class="progress-bar" id="progBar"></div></div>
   </div>
 
   <div class="callout info note-callout" id="noteWrap">
@@ -470,6 +476,7 @@ if (typeof document !== 'undefined') (function () {
     if ($('krosd').open) $('kros').innerHTML = krosHTML(T, k);
     const last = T.events.length - 1;
     $('counter').textContent = `događaj ${k + 1} / ${last + 1}`;
+    $('progBar').style.width = (last >= 0 ? 100 * Math.max(0, k + 1) / (last + 1) : 0) + '%';
     const sc = $('scrub'); sc.max = last; sc.value = k;
     $('bBack').disabled = k <= -1; $('bNext').disabled = k >= last;
     const ow = $('outwrap'); ow.scrollTop = ow.scrollHeight;

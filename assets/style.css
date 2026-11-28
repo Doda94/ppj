@@ -166,6 +166,7 @@
 
 /* Reset i baza */
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html {
   color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
@@ -273,6 +274,14 @@ a:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 3
   flex-wrap: wrap;
   align-items: center;
 }
+/* Redak čipova/gumba koji se ne lomi nego horizontalno skrola (npr. primjeri na uskom embedu) */
+.row.scrollrow {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.row.scrollrow > * { flex: 0 0 auto; }
 .grid2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -638,6 +647,16 @@ table.t td.hl {
   background: var(--hl);
   color: var(--hl-ink);
 }
+/* Prvi stupac ostaje vidljiv pri vodoravnom scrollu unutar .tblwrap */
+.tblwrap table.t th:first-child,
+.tblwrap table.t td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--panel);
+}
+.tblwrap table.t th:first-child { background: var(--bg-subtle); }
+.tblwrap table.t tr.hl td:first-child { background: var(--hl); }
 
 /* Inline kod, blok koda i tipke (Notion Code / Kbd) */
 code:not(pre code), .code-inline {
@@ -803,6 +822,47 @@ svg .lbl.act, svg .lbl.sel { fill: var(--accent); }
 svg .acc { font-size: 11px; fill: var(--muted); }
 svg .cap { font-size: 12px; fill: var(--muted); }
 
+/* Legenda iznad SVG automata (uzorci boja/stanja) */
+.glegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 2px 0 6px;
+}
+.glegend .sw { display: inline-flex; align-items: center; gap: 5px; }
+.glegend .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--panel);
+  flex: 0 0 auto;
+}
+.glegend .dot.final { border-width: 2.6px; }
+.glegend .dot.active { background: var(--hl); border-color: var(--hl-stroke); }
+.glegend .dot.src { border-style: dashed; border-color: var(--warn); }
+.glegend .ln { width: 16px; border-top: 2px solid var(--muted); }
+.glegend .ln.act { border-top-color: var(--accent-raw); }
+/* Početno stanje: ulazna strelica (tako ga crtaju svi automati) */
+.glegend .start {
+  position: relative;
+  width: 16px;
+  border-top: 1.5px solid var(--ink);
+  margin-right: 3px;
+}
+.glegend .start::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: -4.5px;
+  border-left: 6px solid var(--ink);
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+}
+
 /* Kartice / Notion galerija za početnu */
 .cards-grid {
   display: grid;
@@ -876,8 +936,6 @@ html.in-embed h1 {
   line-height: 1.3;
   margin: 0;
 }
-html[data-embed="1"] p.lead,
-html.in-embed p.lead,
 html[data-embed="1"] .footer,
 html.in-embed .footer,
 html[data-embed="1"] .embed-hide,
@@ -885,6 +943,14 @@ html.in-embed .embed-hide,
 html[data-embed="1"] .page-icon,
 html.in-embed .page-icon {
   display: none;
+}
+/* U embedu ipak pokazati kratki uvod — bez njega u Notionu nedostaje kontekst stranice */
+html[data-embed="1"] p.lead,
+html.in-embed p.lead {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 10px;
 }
 html[data-embed="1"] .popout,
 html.in-embed .popout,
@@ -905,4 +971,16 @@ html[data-embed="1"] h2,
 html.in-embed h2 {
   font-size: 14.5px;
   margin-bottom: 6px;
+}
+html[data-embed="1"] .callout,
+html.in-embed .callout {
+  padding: 8px 12px;
+  margin: 8px 0;
+  font-size: 13.5px;
+}
+/* U embedu SVG automati se smanjuju do širine okvira, ali se ne povećavaju iznad prirodne veličine
+   (inline max-width iz RX.renderScene ostaje na snazi), pa mali automati ne postaju preveliki. */
+html[data-embed="1"] .gwrap svg,
+html.in-embed .gwrap svg {
+  height: auto;
 }

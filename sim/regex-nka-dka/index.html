@@ -70,6 +70,11 @@
   </div>
   <p class="lead">Upiši regularni izraz i korak po korak prati Thompsonovu konstrukciju ε-NKA, konstrukciju podskupova koja iz njega daje DKA te čitanje ulaznog niza u oba automata.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Upiši regularni izraz, pa u svakoj od tri sekcije gumbom „Korak ▶“ prati ε-NKA (Thompson), zatim DKA (podskupovi), zatim čitanje ulaznog niza.</div>
+  </div>
+
   <div class="panel">
     <label for="re">Regularni izraz</label>
     <input type="text" id="re" value="(a|b)*abb" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="reerr">
@@ -94,6 +99,7 @@
     <div class="regline" id="c1re"></div>
     <div class="stepbox" id="c1txt" aria-live="polite"></div>
     <div class="gwrap" id="c1g"></div>
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
     <p class="legend" id="c1info"></p>
   </section>
 
@@ -103,6 +109,7 @@
     <div class="stepbox" id="c2txt" aria-live="polite"></div>
     <div class="tblwrap" id="c2tbl"></div>
     <div class="gwrap" id="c2g"></div>
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
     <p class="legend" id="c2info"></p>
   </section>
 
@@ -120,8 +127,10 @@
     <div id="c3ver" style="margin:6px 0"></div>
     <h3>ε-NKA — aktivna stanja <span id="c3nset" class="mono"></span></h3>
     <div class="gwrap" id="c3gn"></div>
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
     <h3>DKA — trenutno stanje <span id="c3dset" class="mono"></span></h3>
     <div class="gwrap" id="c3gd"></div>
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
     <p class="legend">Istaknuta (žuta) stanja su aktivna u trenutnom koraku. Stanje ∅ (zamka DKA) nije nacrtano: ako u nekom koraku nema prijelaza, niz je odbačen.</p>
   </section>
 
@@ -163,7 +172,8 @@
       '<button class="btn primary" type="button" data-a="next">Korak ▶</button>' +
       '<button class="btn" type="button" data-a="play">▶ Auto-play</button>' +
       '<button class="btn" type="button" data-a="end">Do kraja ⏭</button>' +
-      '<span class="badge" data-a="cnt" aria-live="polite"></span>';
+      '<span class="badge" data-a="cnt" aria-live="polite"></span>' +
+      '<div class="progress" style="flex:1 1 100%;margin-top:4px"><div class="progress-bar"></div></div>';
     var st = { i: 0, max: 0, timer: null };
     var btn = {};
     Array.prototype.forEach.call(host.querySelectorAll('[data-a]'), function (b) { btn[b.getAttribute('data-a')] = b; });
@@ -172,6 +182,7 @@
       btn.reset.disabled = btn.back.disabled = st.i <= 0;
       btn.next.disabled = btn.end.disabled = st.i >= st.max;
       btn.cnt.textContent = 'Korak ' + st.i + ' / ' + st.max;
+      host.querySelector('.progress-bar').style.width = (st.max ? 100 * st.i / st.max : 0) + '%';
       onChange(st.i);
     }
     function go(v) { st.i = Math.max(0, Math.min(st.max, v)); refresh(); }

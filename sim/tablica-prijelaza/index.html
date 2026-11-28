@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
   .wrap { max-width: 1220px; }
-  @media (min-width: 660px) {
+  @media (min-width: 1000px) {
     html[data-embed="1"] .embed-grid,
     .in-embed .embed-grid {
       display: grid;
@@ -113,10 +113,15 @@
   </div>
   <p class="lead">Na temelju zadanog ε-NKA popuni tablicu prijelaza DKA ćeliju po ćeliju. Za svako stanje DKA upiši skup stanja ε-NKA, označi je li prihvatljivo i izračunaj prijelaze <code>ε-okruženje(δ(S, znak))</code>.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Za svaki redak DKA prvo izračunaj ε-okruženje (kalkulator), upiši skup stanja, prihvatljivost i prijelaze — „Provjeri sve“ odmah javlja što je točno.</div>
+  </div>
+
   <div class="embed-grid">
   <section class="panel">
     <h2>1 · Regularni izraz i polazni ε-NKA</h2>
-    <div class="row" id="presets" style="gap:6px;margin-bottom:8px" role="group" aria-label="Primjeri regularnih izraza"></div>
+    <div class="row scrollrow" id="presets" style="gap:6px;margin-bottom:8px" role="group" aria-label="Primjeri regularnih izraza"></div>
     <div class="grid2" style="align-items:end">
       <div>
         <label for="re">Regularni izraz</label>
@@ -133,6 +138,7 @@
       </div>
     </div>
     <div class="gwrap" id="nfaGraph"></div>
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
     <p class="small muted" id="nfaInfo" style="margin:6px 0 0"></p>
   </section>
 
@@ -154,6 +160,7 @@
       <span class="spacer" aria-hidden="true"></span>
       <span class="badge" id="prog">0 / 0 ćelija</span>
     </div>
+    <div class="progress" style="margin:6px 0 2px"><div class="progress-bar" id="progBar"></div></div>
 
     <div class="tblwrap" id="tblWrap"></div>
     <div class="verdict info" id="fb" role="status" aria-live="polite">Počni od retka <b>D0</b>: izračunaj <code>ε-okruženje({0})</code> i upiši ga u stupac „Skup stanja ε-NKA“.</div>
@@ -167,6 +174,7 @@
 
     <h3 style="margin:14px 0 6px">DKA izgrađen iz tvojih točnih odgovora</h3>
     <div class="gwrap" id="dfaGraph"></div>
+    <div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje DKA</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="ln"></i>prijelaz</span></div>
   </section>
   </div>
 
@@ -351,6 +359,7 @@
     }
     $('prog').textContent = okCnt + ' / ' + total + ' ćelija';
     $('prog').className = 'badge' + (okCnt === total && total > 0 ? ' ok' : '');
+    $('progBar').style.width = (total ? 100 * okCnt / total : 0) + '%';
 
     // Izgradi parcijalnu scenu DKA na temelju točnih ćelija
     var partialSteps = [];
