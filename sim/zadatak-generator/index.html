@@ -87,7 +87,7 @@
   .tblwrap table.t tr:first-child th, .tblwrap table.t tr:first-child td { border-top: 0; }
   .tblwrap table.t tr:last-child td { border-bottom: 0; }
   .verdict-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  @media (min-width: 620px) {
+  @media (min-width: 1000px) {
     html[data-embed="1"] .embed-grid,
     html.in-embed .embed-grid {
       display: grid;
@@ -113,6 +113,11 @@
     <a class="btn popout" href="./" target="_blank" rel="noopener">↗ Otvori veći prikaz</a>
   </div>
   <p class="lead">Generira neograničeno novih zadataka iz leksičke analize (grupiranje jedinki, tablice znakova, kazaljke simulatora, pisanje regularnih izraza, ε-okruženje i oporavak od pogreške) s automatskom ocjenom i objašnjenjem.</p>
+
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Odaberi tip zadatka, riješi ga i klikni „Ocijeni odgovor“; „Prikaži rješenje“ otkriva postupak korak po korak.</div>
+  </div>
 
   <div class="embed-grid">
   <section class="panel">
@@ -507,6 +512,7 @@
         host.innerHTML =
           '<p>Zadan je ε-NKA za regularni izraz <code>' + esc(re) + '</code>:</p>' +
           '<div class="gwrap">' + RX.renderScene(RX.nfaScene(th), { id: 'ge', label: 'ε-NKA' }) + '</div>' +
+          '<div class="glegend" aria-hidden="true"><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>' +
           '<p>' + (askStep
             ? 'Ako je trenutni skup aktivnih stanja <code>R = ' + esc(fmt(R0)) + '</code>, koji će skup stanja <code>R′ = ε-okruženje(δ(R, ' + esc(ch) + '))</code> biti nakon čitanja znaka <code>' + esc(ch) + '</code>?'
             : 'Koliko iznosi početni skup stanja <code>R = ε-okruženje({' + th.nfa.start + '})</code>?') + '</p>' +

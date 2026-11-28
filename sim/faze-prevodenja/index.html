@@ -66,6 +66,11 @@
   </div>
   <p class="lead">Pratite primjer funkcije <code>IzračunajCijenu</code> iz knjige (odjeljak 1.1) kroz sve faze jezičnog procesora: od leksičke analize i sintaksnog stabla do međukoda, optimiranja i strojnog programa. Klikom na traku faza skočite na pojedinu fazu.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Gumbima „Korak ▶“ / „◀ Natrag“ (ili auto-play) prođite kroz sve faze; klikom na chip faze odozgo skočite izravno na pojedinu fazu.</div>
+  </div>
+
   <div class="ctrl">
     <div class="toolbar" style="margin-bottom:0">
       <button class="btn" id="bReset" type="button">⟲ Reset</button>
@@ -75,6 +80,7 @@
       <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Položaj u simulaciji">
       <span class="muted small mono" id="counter"></span>
     </div>
+    <div class="progress" style="margin-top:6px"><div class="progress-bar" id="progBar"></div></div>
   </div>
 
   <div class="phases" id="phases" role="tablist" aria-label="Faze prevođenja"></div>
@@ -851,6 +857,7 @@ if (typeof document !== 'undefined') (function () {
     $('symp').innerHTML = symHTML(s, sems);
     $('errp').innerHTML = errHTML(s, sems);
     $('counter').textContent = `korak ${i + 1} / ${steps.length}`;
+    $('progBar').style.width = (steps.length ? 100 * (i + 1) / steps.length : 0) + '%';
     const sc = $('scrub'); sc.max = steps.length - 1; sc.value = i;
     $('bBack').disabled = i === 0; $('bNext').disabled = i === steps.length - 1;
     document.querySelectorAll('.ph').forEach(b => {

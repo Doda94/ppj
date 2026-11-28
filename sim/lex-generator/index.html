@@ -76,6 +76,11 @@
   </div>
   <p class="lead">Zadaj pravila „regularni izraz → klasa jedinke“ i ulazni tekst, pa korak po korak prati kako simulator nad kombiniranim ε-NKA odabire najdulje podudaranje, razrješava nejednoznačnost redoslijedom pravila i oporavlja se od pogreške.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Zadaj pravila i ulaz (ili odaberi primjer), pa „Korak ▶“ prati kako simulator na kombiniranom ε-NKA bira najdulje podudaranje.</div>
+  </div>
+
   <div class="panel">
     <h2>Primjeri</h2>
     <div class="row" id="presets" style="gap:6px"></div>
@@ -112,6 +117,7 @@
     <p class="small" id="nsum" style="margin:0 0 8px"></p>
     <div class="tblwrap" id="ntbl"></div>
     <label class="check-label"><input type="checkbox" id="showg"> Prikaži graf kombiniranog ε-NKA</label>
+    <div class="glegend" aria-hidden="true" id="ngleg" hidden><span class="sw"><i class="dot"></i>stanje</span><span class="sw"><i class="start"></i>početno (ulazna strelica)</span><span class="sw"><i class="dot final"></i>prihvatljivo (oznaka pravila)</span><span class="sw"><i class="dot active"></i>aktivno</span><span class="sw"><i class="ln"></i>prijelaz</span><span class="sw"><i class="ln act"></i>aktivni prijelaz</span></div>
     <div class="gwrap" id="ng" style="margin-top:8px" hidden></div>
     <p class="legend">Prema slici 2.18 u knjizi: novo početno stanje <b>0</b> (p<sub>0</sub>) ima ε-prijelaze u početna stanja ε-NKA svih pravila; svako pravilo ima vlastito prihvatljivo stanje (oznaka r<sub>i</sub>). Stupac „izdano“ pokazuje koliko je jedinki trenutni ulaz dobio od pravila — nula znači da pravilo na tom ulazu nikad ne pobjeđuje.</p>
   </section>
@@ -177,7 +183,8 @@
       '<button class="btn" type="button" data-a="play">▶ Auto-play</button>' +
       '<button class="btn" type="button" data-a="tok">Do iduće jedinke ⏩</button>' +
       '<button class="btn" type="button" data-a="end">Do kraja ⏭</button>' +
-      '<span class="badge" data-a="cnt" aria-live="polite"></span>';
+      '<span class="badge" data-a="cnt" aria-live="polite"></span>' +
+      '<div class="progress" style="flex:1 1 100%;margin-top:4px"><div class="progress-bar"></div></div>';
     var st = { i: 0, max: 0, timer: null, kinds: [] }, btn = {};
     Array.prototype.forEach.call(host.querySelectorAll('[data-a]'), function (b) { btn[b.getAttribute('data-a')] = b; });
     function stop() { if (st.timer) { clearInterval(st.timer); st.timer = null; btn.play.textContent = '▶ Auto-play'; btn.play.classList.remove('active'); } }
@@ -185,6 +192,7 @@
       btn.reset.disabled = btn.back.disabled = st.i <= 0;
       btn.next.disabled = btn.end.disabled = btn.tok.disabled = st.i >= st.max;
       btn.cnt.textContent = 'Korak ' + st.i + ' / ' + st.max;
+      host.querySelector('.progress-bar').style.width = (st.max ? 100 * st.i / st.max : 0) + '%';
       onChange(st.i);
     }
     function go(v) { st.i = Math.max(0, Math.min(st.max, v)); refresh(); }
@@ -299,6 +307,7 @@
     var cb = $('showg');
     if (cb.dataset.touched !== '1') cb.checked = total <= 40;
     $('ng').hidden = !cb.checked;
+    $('ngleg').hidden = !cb.checked;
   }
 
   function charClassFor(step) {
@@ -371,9 +380,10 @@
     if (cb.checked) {
       var g = $('ng');
       g.hidden = false;
+      $('ngleg').hidden = false;
       var act2 = new Set(s.R);
       svgInto(g, RX.combinedScene(lx, { active: act2 }), 'gl', 'Kombinirani ε-NKA, aktivna stanja ' + fmt(s.R));
-    } else $('ng').hidden = true;
+    } else { $('ng').hidden = true; $('ngleg').hidden = true; }
 
     // izlaz
     var oh = '<table class="t"><thead><tr><th class="num">#</th><th>Jedinka</th><th>Klasa</th><th>Pravilo</th><th>Napomena</th></tr></thead><tbody>';

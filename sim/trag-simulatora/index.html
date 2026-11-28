@@ -7,7 +7,7 @@
 <script src="../../assets/theme.js"></script>
 <link rel="stylesheet" href="../../assets/style.css">
 <style>
-  @media (min-width: 660px) {
+  @media (min-width: 1000px) {
     html[data-embed="1"] .embed-grid,
     .in-embed .embed-grid {
       display: grid;
@@ -57,6 +57,7 @@
   .rrow .cl { flex: 1 1 75px; min-width: 60px; }
 
   .strip { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; align-items: flex-start; }
+  html[data-embed="1"] .strip, .in-embed .strip { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
   .strip .cell { display: flex; flex-direction: column; align-items: center; min-width: 28px; }
   .strip .pos { font: 10.5px var(--mono); color: var(--muted); }
   .strip .c {
@@ -118,10 +119,15 @@
   </div>
   <p class="lead">Prati algoritam simulatora iz knjige (odjeljci 2.9.6 i 2.9.7, slika 2.21) i sam popuni tablicu kazaljki, aktivnih stanja i izlaznih jedinki korak po korak.</p>
 
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🧭</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Popuni stupce retka „Korak 1“ i klikni „Provjeri trenutni korak“ — svaki točan korak otvara sljedeći redak tablice.</div>
+  </div>
+
   <div class="embed-grid">
   <section class="panel">
     <h2>1 · Pravila i ulazni niz</h2>
-    <div class="row" id="presets" style="gap:6px;margin-bottom:10px"></div>
+    <div class="row scrollrow" id="presets" style="gap:6px;margin-bottom:10px"></div>
     <div id="rules"></div>
     <div class="row" style="margin-top:8px;gap:8px">
       <button class="btn" type="button" id="addRule">+ Dodaj pravilo</button>
@@ -161,6 +167,7 @@
       <button class="btn" type="button" id="bResetTrace">Isprazni trag</button>
       <span class="badge" id="stepBadge">Korak 0 / 0</span>
     </div>
+    <div class="progress" style="margin:2px 0 6px"><div class="progress-bar" id="stepBar"></div></div>
 
     <div class="tblwrap" id="traceTbl"></div>
     <div class="verdict info" id="fb" aria-live="polite">Popuni redak <b>Korak 1</b> pa klikni „Provjeri trenutni korak“.</div>
@@ -407,6 +414,7 @@
     var curIdx = limit - 1;
     $('stepBadge').textContent = 'Korak ' + curIdx + ' / ' + (tr.length - 1);
     $('stepBadge').className = 'badge' + (limit === tr.length && (userInputs[curIdx] && validateStep(curIdx).allOk) ? ' ok' : '');
+    $('stepBar').style.width = (tr.length > 1 ? 100 * curIdx / (tr.length - 1) : 0) + '%';
 
     Array.prototype.forEach.call($('traceTbl').querySelectorAll('input.tin'), function (inp) {
       inp.oninput = function () {

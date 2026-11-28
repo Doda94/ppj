@@ -26,7 +26,7 @@ U `<head>` svake simulacije uključiti prije tijela stranice (sprječava bljesak
 | `?theme=light` | Prisiljava svijetlu temu bez obzira na OS | `data-theme="light"` |
 | `?theme=dark` | Prisiljava tamnu temu bez obzira na OS | `data-theme="dark"` |
 | *(bez `theme`)* | Prati `@media (prefers-color-scheme: dark)` | *(bez atributa)* |
-| `?embed=1` (ili unutar `<iframe>`) | Kompaktno zaglavlje, skriveni `p.lead`/`.footer`, vidljiv `.popout`, bez vanjskih margina | `data-embed="1"` i `.in-embed` |
+| `?embed=1` (ili unutar `<iframe>`) | Kompaktno zaglavlje, kompaktni `p.lead` (vidljiv, bez njega u Notionu nedostaje kontekst), skriveni `.footer`, vidljiv `.popout`, bez vanjskih margina | `data-embed="1"` i `.in-embed` |
 
 ## Dizajn tokeni
 
@@ -47,7 +47,7 @@ U `<head>` svake simulacije uključiti prije tijela stranice (sprječava bljesak
 
 ## Komponente i klase
 
-- **Raspored:** `.wrap` (900 px), `.wrap.wide` (1120 px), `.panel`, `.row`, `.grid2`, `.grid3`, `.gwrap` / `.tblwrap` (vodoravni scroll unutar okvira), `.topbar`, `.popout`
+- **Raspored:** `.wrap` (900 px), `.wrap.wide` (1120 px), `.panel`, `.row` (+ `.row.scrollrow` za neprekinuti vodoravni redak čipova), `.grid2`, `.grid3`, `.gwrap` / `.tblwrap` (vodoravni scroll unutar okvira; prvi stupac tablice je `position: sticky`), `.topbar`, `.popout`
 - **Gumbi i alatne trake:** `.btn`, `.btn.sm`, `.btn.primary`, `.btn.ghost`, `.btn.danger`, `.btn.active`, `.toolbar` (`.sep`, `.spacer`), `.ctrl` (sticky traka)
 - **Forme:** `input[type=text|search|number]`, `textarea`, `select`, `input[type=checkbox|radio|range]`, `label.check-label`
 - **Callout:** `.callout` + `.info` / `.ok` / `.warn` / `.err` sa `.callout-icon` i `.callout-body`
@@ -55,7 +55,9 @@ U `<head>` svake simulacije uključiti prije tijela stranice (sprječava bljesak
 - **Oznake i statusi:** `.tag` / `.chip` (varijante boja: `gray`, `brown`, `orange`, `yellow`, `green`, `blue`, `purple`, `pink`, `red`, `ok`, `warn`, `err`, `info`, `hl`), `.badge` (`.ok`, `.err`, `.warn`, `.info`), `.verdict`
 - **Tablice:** `table.t` (`.hl` na retku ili ćeliji)
 - **Kod i tipke:** inline `<code>` (ili `.code-inline`), `<pre class="code">`, `<kbd>` / `.kbd`
-- **Navigacija i napredak:** `.tabs` / `.tab`, `.stepper` / `.step` (`.done`, `.active`), `.progress` / `.progress-bar`, `[data-tooltip="..."]`
+- **Navigacija i napredak:** `.tabs` / `.tab`, `.stepper` / `.step` (`.done`, `.active`), `.progress` / `.progress-bar` (tanki indikator ispod `.ctrl` toolbar-a ili unutar steppera), `[data-tooltip="..."]`
+- **Legenda grafa:** `.glegend` (uzorci `.dot` / `.dot.final` / `.dot.active` / `.dot.src` (polazno stanje novog prijelaza), `.start` (početno stanje = ulazna strelica) i `.ln` / `.ln.act`) iznad svakog SVG automata u `.gwrap`
+- **Upute na vrhu:** `.callout.info` s ikonom i „Što radim ovdje?“ — jedna kratka rečenica o prvom koraku, vidljiva i u embedu
 - **SVG automati:** `svg .node`, `.node.final`, `.node.active`, `.node.sel`, `.node.src`, `.ring`, `.nid`, `.edge`, `.edge.active`, `.arr`, `.arr.act`, `.lbl`, `.lbl.act`, `.acc`, `.cap`
 
 ## Pravila korištenja
@@ -63,4 +65,5 @@ U `<head>` svake simulacije uključiti prije tijela stranice (sprječava bljesak
 1. Nikad ne stavljati tvrdo kodirane hex/rgb boje u simulacije — koristiti isključivo CSS varijable iz `assets/style.css`.
 2. Široke SVG dijagrame i tablice uvijek omotati u `.gwrap` ili `.tblwrap` kako na 375 px i u 700 px iframeu ne bi nastao vodoravni scroll cijele stranice.
 3. Koristiti `button` s jasnim tekstom i vidljivim `:focus-visible` fokus prstenom; izbjegavati uklanjanje `outline` bez zamjene za `--focus-ring`.
-4. Galerija svih komponenti dostupna je na [styleguide/index.html](../styleguide/index.html).
+4. U embedu (`?embed=1`, ~700 px) raspored ostaje jednostupčani do 1000 px; `.gwrap svg` se smanjuje do širine okvira, ali se ne povećava iznad prirodne veličine, a tablice zadržavaju vidljiv prvi stupac (sticky).
+5. Galerija svih komponenti dostupna je na [styleguide/index.html](../styleguide/index.html).
