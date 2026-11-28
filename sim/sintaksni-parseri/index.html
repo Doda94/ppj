@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sintaksni parseri: LL(1), Pomakni-Pronađi i LR</title>
+<script src="../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  textarea#gram { width: 100%; min-height: 128px; font: 15px/1.45 var(--mono); }
+  .ex.sel { background: var(--info-bg); color: var(--info); border-color: var(--info-border); }
+  .prods { font: 14px/1.6 var(--mono); margin: 6px 0 0; padding: 0; list-style: none; columns: 2 220px; }
+  .prods li { break-inside: avoid; }
+  .prods .pn { color: var(--muted); display: inline-block; min-width: 2.2em; }
+  table.t td, table.t th { white-space: nowrap; }
+  table.t td.cf, table.t th.cf { background: var(--err-bg); color: var(--err); font-weight: 600; }
+  table.t td.cur { box-shadow: inset 0 0 0 2px var(--accent-raw); }
+  table.t td.emp { color: var(--muted); }
+  table.t tr.cur td { background: var(--hl); color: var(--hl-ink); }
+  table.t td.mono, .mono { font-family: var(--mono); }
+  .stepbox {
+    border: 1px solid var(--line-subtle); border-left: 3px solid var(--accent-raw);
+    background: var(--bg-subtle); padding: 10px 14px; border-radius: var(--r-md);
+    margin: 8px 0 10px; min-height: 3.2em; font-size: 14.5px; line-height: 1.5;
+  }
+  .stepbox.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+  .stepbox.err { border-left-color: var(--err); background: var(--err-bg); }
+  .stepbox code { font-family: var(--mono); }
+  .ctlrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 6px 0; }
+  .ctlrow label { display: block; font-size: 13px; color: var(--muted); }
+  .ctlrow input[type=text] { width: 200px; font-family: var(--mono); }
+  .note { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }
+  .note:empty { display: none; }
+  .verdicts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .items { font: 13.5px/1.55 var(--mono); }
+  .items .it { white-space: nowrap; }
+  section.tabpane[hidden] { display: none; }
+  h3.sub { margin: 16px 0 6px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <div class="topbar">
+    <h1>Sintaksni parseri</h1>
+    <a class="btn popout" href="./" target="_blank" rel="noopener">↗ Otvori veći prikaz</a>
+  </div>
+  <p class="lead">Upiši gramatiku i odaberi tehniku. Simulacija računa ZAPOČINJE, SLIJEDI i PRIMIJENI i gradi tablicu potisnog automata, tablicu Pomakni/Pronađi ili LR tablice Akcija i NovoStanje. Proturječja označava crvenom bojom, a parsiranje niza prikazuje korak po korak (zapis prema knjizi S. Srbljić, pogl. 3).</p>
+
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">💡</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Odaberi primjer ili upiši svoju gramatiku (jedna lijeva strana po retku, alternative odvoji s „|”, prazni niz piši „ε” ili „eps”). Zatim na kartici upiši ulazni niz i pritisni „Korak ▶”. Ako želiš prvo sam riješiti zadatak, uključi „Način vježbe” pa otvaraj tablice jednu po jednu.</div>
+  </div>
+
+  <section class="panel" aria-labelledby="hg">
+    <h2 id="hg">Gramatika</h2>
+    <div class="row" id="presets" style="gap:6px"></div>
+    <p class="note" id="presetnote"></p>
+    <label for="gram" class="sr-only">Produkcije gramatike</label>
+    <textarea id="gram" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="gramhelp"></textarea>
+    <p class="note" id="gramhelp">Nezavršni znakovi su velika slova (ili &lt;Ime&gt;), a svi ostali znakovi su završni. Početni znak je lijeva strana prvog retka. Razmaci se zanemaruju.</p>
+    <div id="gerr" aria-live="polite"></div>
+    <ol class="prods" id="prods"></ol>
+    <label class="check-label" style="margin-top:8px"><input type="checkbox" id="practice"> Način vježbe (rezultati su sakriveni dok ih ne otvoriš)</label>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Tehnika parsiranja">
+    <button class="tab" role="tab" id="t-ll1" aria-controls="p-ll1" data-tab="ll1" type="button">Od vrha: LL(1) i potisni automat</button>
+    <button class="tab" role="tab" id="t-pp" aria-controls="p-pp" data-tab="pp" type="button">Od dna: Pomakni-Pronađi</button>
+    <button class="tab" role="tab" id="t-lr" aria-controls="p-lr" data-tab="lr" type="button">LR(0) / SLR / LALR / LR(1)</button>
+  </div>
+
+  <!-- LL(1) -->
+  <section class="tabpane" id="p-ll1" role="tabpanel" aria-labelledby="t-ll1">
+    <div class="panel">
+      <h2>Skupovi i vrsta gramatike</h2>
+      <div class="verdicts" id="ll-verdict"></div>
+      <details class="toggle res" open><summary>ZAPOČINJE i SLIJEDI</summary><div class="toggle-body"><div class="tblwrap" id="ll-sets"></div></div></details>
+      <details class="toggle res" open><summary>PRIMIJENI za svaku produkciju</summary><div class="toggle-body"><div class="tblwrap" id="ll-sel"></div></div></details>
+    </div>
+    <div class="panel">
+      <h2>Tablica potisnog automata</h2>
+      <p class="note">Retci su znakovi stoga: nezavršni znakovi, završni znakovi koji se pojavljuju i na mjestu koje nije prvo u desnoj strani, te ∇. Zamijeni(…) piše desnu stranu obrnutim redom, a vrh stoga je desno. Prazna ćelija znači <code>Odbaci;</code>.</p>
+      <details class="toggle res" open><summary>Tablica</summary><div class="toggle-body"><div class="tblwrap" id="ll-tab"></div></div></details>
+    </div>
+    <div class="panel">
+      <h2>Parsiranje niza</h2>
+      <div class="ctlrow">
+        <div><label for="ll-in">Ulazni niz (bez ⊥)</label><input type="text" id="ll-in" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+        <div class="toolbar" data-ctl="ll"></div>
+      </div>
+      <div class="stepbox" id="ll-dec" aria-live="polite"></div>
+      <div class="tblwrap" id="ll-trace"></div>
+    </div>
+  </section>
+
+  <!-- Pomakni-Pronađi -->
+  <section class="tabpane" id="p-pp" role="tabpanel" aria-labelledby="t-pp" hidden>
+    <div class="panel">
+      <h2>Relacije IspodZnaka i ReduciranZnakom</h2>
+      <div id="pp-warn"></div>
+      <p class="note">IspodZnaka(X, x): X je izravno ispred Y u nekoj desnoj strani i x ∈ ZAPOČINJE(Y), te (∇, x) za x ∈ ZAPOČINJE(S). Daje akciju Pomakni. ReduciranZnakom(X, x): X je zadnji znak produkcije L → αX i x ∈ SLIJEDI(L), te (S, ⊥). Daje akciju Pronađi.</p>
+      <details class="toggle res" open><summary>Relacije po znakovima</summary><div class="toggle-body"><div class="tblwrap" id="pp-rel"></div></div></details>
+    </div>
+    <div class="panel">
+      <h2>Tablica Pomakni/Pronađi</h2>
+      <div class="verdicts" id="pp-verdict"></div>
+      <details class="toggle res" open><summary>Tablica</summary><div class="toggle-body"><div class="tblwrap" id="pp-tab"></div><p class="note">Prazna ćelija znači Odbaci. Pronađi uspoređuje vrh stoga s desnim stranama (dulje prije kraćih) i reducira, a za ∇S i ⊥ prihvaća niz.</p></div></details>
+    </div>
+    <div class="panel">
+      <h2>Parsiranje niza</h2>
+      <div class="ctlrow">
+        <div><label for="pp-in">Ulazni niz (bez ⊥)</label><input type="text" id="pp-in" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+        <div class="toolbar" data-ctl="pp"></div>
+      </div>
+      <div class="stepbox" id="pp-dec" aria-live="polite"></div>
+      <div class="tblwrap" id="pp-trace"></div>
+    </div>
+  </section>
+
+  <!-- LR -->
+  <section class="tabpane" id="p-lr" role="tabpanel" aria-labelledby="t-lr" hidden>
+    <div class="panel">
+      <h2>Vrsta parsera</h2>
+      <div class="row" id="lr-kinds" style="gap:6px" role="group" aria-label="Vrsta LR parsera"></div>
+      <label class="check-label" style="margin-top:6px"><input type="checkbox" id="lr-aug"> Uvijek proširi gramatiku s S' → S (inače samo kad je S na desnoj strani neke produkcije, kao u knjizi)</label>
+      <div class="verdicts" id="lr-verdict"></div>
+      <p class="note" id="lr-cmp"></p>
+    </div>
+    <div class="panel">
+      <h2>Stanja (LR stavke)</h2>
+      <details class="toggle res" open><summary>Stanja DKA i prijelazi</summary><div class="toggle-body"><div class="tblwrap" id="lr-states"></div></div></details>
+    </div>
+    <div class="panel">
+      <h2>Tablice Akcija i NovoStanje</h2>
+      <details class="toggle res" open><summary>Tablica</summary><div class="toggle-body"><div class="tblwrap" id="lr-tab"></div><p class="note">Stupci lijevo od crte su tablica Akcija (završni znakovi i ⊥), a desno tablica NovoStanje (nezavršni znakovi). Prazna ćelija znači Odbaci().</p></div></details>
+    </div>
+    <div class="panel">
+      <h2>Parsiranje niza</h2>
+      <div class="ctlrow">
+        <div><label for="lr-in">Ulazni niz (bez ⊥)</label><input type="text" id="lr-in" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+        <div class="toolbar" data-ctl="lr"></div>
+      </div>
+      <div class="stepbox" id="lr-dec" aria-live="polite"></div>
+      <div class="tblwrap" id="lr-trace"></div>
+    </div>
+  </section>
+
+  <p class="footer"><a href="../../index.html">← sve simulacije</a> · Primjeri su vlastiti; zapis akcija prati knjigu (3.5 i 3.6).</p>
+</div>
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.PPJParsers, END = E.END, BOT = E.BOT;
+  var PRESETS = [
+    { id: 'q', name: 'Q-gramatika', tab: 'll1', g: 'S -> a A B | c\nA -> b A | ε\nB -> c S d | e', w: { ll1: 'abbe', pp: 'abbe', lr: 'abbe' }, note: 'Desne strane počinju završnim znakom ili su ε. PRIMIJENI(A → ε) = SLIJEDI(A) = {c, e}.' },
+    { id: 'izr', name: 'LL(1) izrazi', tab: 'll1', g: 'E -> T L\nL -> + T L | ε\nT -> F M\nM -> * F M | ε\nF -> ( E ) | i', w: { ll1: 'i+i*i', pp: 'i+i', lr: 'i+i*i' }, note: 'Gramatika izraza bez lijeve rekurzije. E i T počinju nezavršnim znakom, pa dobivaju Zamijeni(…); Zadrži;.' },
+    { id: 'lanac', name: 'Lanac praznih znakova', tab: 'll1', g: 'S -> a B D h\nB -> c C\nC -> b C | ε\nD -> E F\nE -> g | ε\nF -> f | ε', w: { ll1: 'acbgh', pp: 'acbgh', lr: 'acbgh' }, note: 'D je prazan jer su E i F prazni. Prati kako se SLIJEDI prenosi kroz prazne znakove.' },
+    { id: 'nijell', name: 'Nije LL(1)', tab: 'll1', g: 'S -> A b | a\nA -> a | ε', w: { ll1: 'ab', pp: 'ab', lr: 'ab' }, note: 'PRIMIJENI(S → A b) = {a, b} i PRIMIJENI(S → a) = {a} se preklapaju. Ćelija (S, a) ima dvije akcije.' },
+    { id: 'pp', name: 'Pomakni-Pronađi', tab: 'pp', g: 'S -> b A c | b B\nA -> d S e | a\nB -> f', w: { ll1: 'bdbfec', pp: 'bdbfec', lr: 'bdbfec' }, note: 'Gramatika bez ε-produkcija i bez proturječja. Pomakni-Pronađi je prihvaća.' },
+    { id: 'pprr', name: 'Sufiks (R/R)', tab: 'pp', g: 'S -> ( L ) | a\nL -> L , S | S', w: { ll1: '(a,a)', pp: '(a,a)', lr: '(a,a)' }, note: 'Desna strana L → S sufiks je desne strane L → L , S, pa Pronađi mora provjeriti dulju prije kraće (Reduciraj/Reduciraj).' },
+    { id: 'pppr', name: 'Proturječje P/R', tab: 'pp', g: 'S -> x A y | x B z\nA -> a A | b\nB -> c', w: { ll1: 'xaby', pp: 'xaby', lr: 'xaby' }, note: 'A je zadnji u A → a A, a y ∈ SLIJEDI(A). A je i ispred y u S → x A y. Ćelija (A, y) ima Pomakni i Pronađi.' },
+    { id: 'lrizr', name: 'Izrazi (SLR)', tab: 'lr', g: 'E -> E + T | T\nT -> T * F | F\nF -> ( E ) | i', w: { ll1: 'i+i*i', pp: 'i+i*i', lr: 'i+i*i' }, note: 'LR(0) ima proturječja (E → T• i T → T•*F), a SLR(1) ih razrješava pomoću SLIJEDI.' },
+    { id: 'lalr', name: 'LALR, ali ne SLR', tab: 'lr', g: 'S -> L = R | R\nL -> * R | i\nR -> L', w: { ll1: '*i=i', pp: '*i=i', lr: '*i=i' }, note: 'SLR(1) ima proturječje Pomakni/Reduciraj na „=”. LALR(1) i LR(1) ga nemaju.' },
+    { id: 'lr1', name: 'LR(1), ali ne LALR', tab: 'lr', g: 'S -> a A d | b B d | a B e | b A e\nA -> c\nB -> c', w: { ll1: 'acd', pp: 'acd', lr: 'bce' }, note: 'Spajanje stanja s istim LR(0) stavkama stvara proturječje Reduciraj/Reduciraj, ali nikad Pomakni/Reduciraj.' },
+    { id: 'eps', name: 'Prazna produkcija (LR)', tab: 'lr', g: 'S -> a S b | ε', w: { ll1: 'aabb', pp: 'aabb', lr: 'aabb' }, note: 'S je na desnoj strani, pa se uvodi S\' → S. Stavka S → • daje redukciju bez čitanja znaka.' }
+  ];
+  var KINDS = [['LR0', 'LR(0)'], ['SLR', 'SLR(1)'], ['LALR', 'LALR(1)'], ['LR1', 'LR(1)']];
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function setStr(g, set) { var o = E.order(g, set); return '{' + o.map(esc).join(', ') + '}'; }
+  function sym(x) { return esc(x); }
+
+  var state = { g: null, tab: 'll1', preset: null, kind: 'LR1', ll: null, pp: null, lr: null, cur: { ll: 0, pp: 0, lr: 0 } };
+
+  // ---------- predlošci ----------
+  var ph = $('presets');
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn sm ex'; b.textContent = p.name; b.dataset.id = p.id;
+    b.addEventListener('click', function () { loadPreset(p, true); });
+    ph.appendChild(b);
+  });
+  function loadPreset(p, switchTab) {
+    state.preset = p.id;
+    $('gram').value = p.g;
+    $('presetnote').textContent = p.note;
+    ['ll1', 'pp', 'lr'].forEach(function (t) { $((t === 'll1' ? 'll' : t) + '-in').value = p.w[t]; });
+    [].forEach.call(ph.children, function (b) { b.classList.toggle('sel', b.dataset.id === p.id); });
+    if (switchTab) selectTab(p.tab);
+    recompute();
+  }
+
+  // ---------- kartice ----------
+  [].forEach.call(document.querySelectorAll('.tab'), function (b) {
+    b.addEventListener('click', function () { selectTab(b.dataset.tab); });
+  });
+  function selectTab(t) {
+    state.tab = t;
+    [].forEach.call(document.querySelectorAll('.tab'), function (b) {
+      var on = b.dataset.tab === t; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    ['ll1', 'pp', 'lr'].forEach(function (x) { $('p-' + x).hidden = x !== t; });
+    try { history.replaceState(null, '', location.pathname + location.search + '#' + t); } catch (e) { /* file:// */ }
+  }
+
+  // ---------- kontrole koraka ----------
+  [].forEach.call(document.querySelectorAll('[data-ctl]'), function (box) {
+    var k = box.dataset.ctl;
+    box.innerHTML =
+      '<button class="btn" type="button" data-a="reset">⏮ Reset</button>' +
+      '<button class="btn" type="button" data-a="back">◀ Natrag</button>' +
+      '<button class="btn primary" type="button" data-a="next">Korak ▶</button>' +
+      '<button class="btn" type="button" data-a="end">Do kraja ⏭</button>' +
+      '<span class="badge" data-a="cnt" aria-live="polite"></span>';
+    box.addEventListener('click', function (ev) {
+      var a = ev.target.closest('button'); if (!a) return;
+      var steps = state[k] && state[k].steps; if (!steps) return;
+      var c = state.cur[k];
+      if (a.dataset.a === 'reset') c = 0;
+      if (a.dataset.a === 'back') c = Math.max(0, c - 1);
+      if (a.dataset.a === 'next') c = Math.min(steps.length, c + 1);
+      if (a.dataset.a === 'end') c = steps.length;
+      state.cur[k] = c; renderTrace(k);
+    });
+  });
+  ['ll', 'pp', 'lr'].forEach(function (k) {
+    $(k + '-in').addEventListener('input', function () { runTrace(k); });
+  });
+
+  $('gram').addEventListener('input', function () {
+    state.preset = null; $('presetnote').textContent = '';
+    [].forEach.call(ph.children, function (b) { b.classList.remove('sel'); });
+    recompute();
+  });
+  $('practice').addEventListener('change', function () {
+    var on = this.checked;
+    [].forEach.call(document.querySelectorAll('details.res'), function (d) { d.open = !on; });
+  });
+  $('lr-aug').addEventListener('change', function () { computeLR(); });
+
+  KINDS.forEach(function (k) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn sm'; b.textContent = k[1]; b.dataset.k = k[0];
+    b.addEventListener('click', function () { state.kind = k[0]; computeLR(); });
+    $('lr-kinds').appendChild(b);
+  });
+
+  // ---------- izračun ----------
+  function recompute() {
+    var g = E.parseGrammar($('gram').value);
+    state.g = g;
+    var err = $('gerr'), pl = $('prods');
+    if (g.errors.length) {
+      err.innerHTML = '<div class="verdict err">' + g.errors.map(esc).join('<br>') + '</div>';
+      pl.innerHTML = '';
+      ['ll-verdict', 'll-sets', 'll-sel', 'll-tab', 'll-trace', 'll-dec', 'pp-rel', 'pp-tab', 'pp-verdict', 'pp-warn', 'pp-trace', 'pp-dec', 'lr-states', 'lr-tab', 'lr-verdict', 'lr-cmp', 'lr-trace', 'lr-dec'].forEach(function (id) { $(id).innerHTML = ''; });
+      state.ll = state.pp = state.lr = null;
+      return;
+    }
+    err.innerHTML = '';
+    pl.innerHTML = g.P.map(function (p, i) { return '<li><span class="pn">(' + (i + 1) + ')</span>' + esc(E.pstr(p)) + '</li>'; }).join('');
+    computeLL(); computePP(); computeLR();
+  }
+
+  function verdict(cls, text) { return '<span class="tag ' + cls + '">' + text + '</span>'; }
+
+  function computeLL() {
+    var g = state.g, cl = E.classify(g);
+    var v = [];
+    v.push(verdict(cl.S ? 'green' : 'gray', 'S-gramatika: ' + (cl.S ? 'da' : 'ne')));
+    v.push(verdict(cl.Q ? 'green' : 'gray', 'Q-gramatika: ' + (cl.Q ? 'da' : 'ne')));
+    v.push(verdict(cl.LL1 ? 'green' : 'red', 'LL(1): ' + (cl.LL1 ? 'da' : 'ne')));
+    if (cl.leftRec.length) v.push(verdict('orange', 'lijevo rekurzivni: ' + cl.leftRec.map(esc).join(', ')));
+    var vh = v.join('');
+    if (cl.conflicts.length) vh += '<div class="verdict err" style="flex-basis:100%">' + cl.conflicts.map(function (c) {
+      return 'PRIMIJENI(' + (c.p1 + 1) + ') ∩ PRIMIJENI(' + (c.p2 + 1) + ') = {' + c.common.map(esc).join(', ') + '} za ' + esc(c.A);
+    }).join('<br>') + '</div>';
+    $('ll-verdict').innerHTML = vh;
+    var h = '<table class="t"><thead><tr><th>Znak</th><th>Prazan</th><th>ZAPOČINJE</th><th>SLIJEDI</th></tr></thead><tbody>';
+    g.N.forEach(function (A) { h += '<tr><td class="mono"><b>' + sym(A) + '</b></td><td>' + (g.nul[A] ? 'da' : '—') + '</td><td class="mono">' + setStr(g, g.F[A]) + '</td><td class="mono">' + setStr(g, g.FO[A]) + '</td></tr>'; });
+    $('ll-sets').innerHTML = h + '</tbody></table>';
+    h = '<table class="t"><thead><tr><th>#</th><th>Produkcija</th><th>Prazna?</th><th>PRIMIJENI</th></tr></thead><tbody>';
+    var bad = {}; cl.conflicts.forEach(function (c) { bad[c.p1] = bad[c.p2] = 1; });
+    g.P.forEach(function (p, i) {
+      var empty = p[1].every(function (x) { return E.isN(x) && g.nul[x]; });
+      h += '<tr><td>' + (i + 1) + '</td><td class="mono">' + esc(E.pstr(p)) + '</td><td>' + (empty ? 'da: ∪ SLIJEDI(' + sym(p[0]) + ')' : '—') + '</td><td class="mono' + (bad[i] ? ' cf' : '') + '">' + setStr(g, E.select(g, i)) + '</td></tr>';
+    });
+    $('ll-sel').innerHTML = h + '</tbody></table>';
+    var t = E.paTable(g);
+    state.ll = { t: t };
+    renderLLTable();
+    runTrace('ll');
+  }
+  function renderLLTable(cur) {
+    var t = state.ll.t;
+    var h = '<table class="t"><thead><tr><th>Stog</th>' + t.cols.map(function (c) { return '<th class="mono">' + sym(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    t.rows.forEach(function (R) {
+      h += '<tr><th class="mono">' + sym(R) + '</th>';
+      t.cols.forEach(function (c) {
+        var a = t.cell[R][c], cls = a.length > 1 ? 'cf' : (a.length ? 'mono' : 'emp');
+        if (cur && cur[0] === R && cur[1] === c) cls += ' cur';
+        h += '<td class="' + cls + '">' + (a.length ? a.map(function (x) { return esc(E.actStr(x)); }).join('<br>') : '') + '</td>';
+      });
+      h += '</tr>';
+    });
+    $('ll-tab').innerHTML = h + '</tbody></table>';
+  }
+
+  function computePP() {
+    var g = state.g, t = E.ppTable(g);
+    state.pp = { t: t };
+    $('pp-warn').innerHTML = t.eps ? '<div class="verdict warn">Gramatika ima ε-produkcije. Tehnika Pomakni-Pronađi pretpostavlja gramatiku bez ε-produkcija i praznih znakova, pa su relacije ispod samo informativne.</div>' : '';
+    var h = '<table class="t"><thead><tr><th>Znak X</th><th>IspodZnaka(X, x) → Pomakni</th><th>ReduciranZnakom(X, x) → Pronađi</th></tr></thead><tbody>';
+    t.rows.forEach(function (A) {
+      var iz = t.IZ[A] ? E.order(g, t.IZ[A]) : [], rz = t.RZ[A] ? E.order(g, t.RZ[A]) : [];
+      h += '<tr><td class="mono"><b>' + sym(A) + '</b></td><td>' + (iz.length ? iz.map(function (x) { return '<span class="mono">' + sym(x) + '</span> <span class="muted small">(' + esc(t.IZ[A][x]) + ')</span>'; }).join('<br>') : '<span class="muted">—</span>') + '</td><td>' +
+        (rz.length ? rz.map(function (x) { return '<span class="mono">' + sym(x) + '</span> <span class="muted small">(' + esc(t.RZ[A][x]) + ')</span>'; }).join('<br>') : '<span class="muted">—</span>') + '</td></tr>';
+    });
+    $('pp-rel').innerHTML = h + '</tbody></table>';
+    var v = [];
+    v.push(verdict(t.conf.length ? 'red' : 'green', t.conf.length ? 'Pomakni/Reduciraj proturječja: ' + t.conf.length : 'nema proturječja Pomakni/Reduciraj'));
+    if (t.rr.length) v.push(verdict('orange', 'sufiks desnih strana: ' + t.rr.map(function (r) { return '(' + (r[0] + 1) + ') u (' + (r[1] + 1) + ')'; }).join(', ')));
+    $('pp-verdict').innerHTML = v.join('');
+    renderPPTable();
+    runTrace('pp');
+  }
+  function renderPPTable(cur) {
+    var t = state.pp.t;
+    var h = '<table class="t"><thead><tr><th>Stog</th>' + t.cols.map(function (c) { return '<th class="mono">' + sym(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    t.rows.forEach(function (A) {
+      h += '<tr><th class="mono">' + sym(A) + '</th>';
+      t.cols.forEach(function (c) {
+        var a = t.cell[A][c], cls = a.length > 1 ? 'cf' : (a.length ? '' : 'emp');
+        if (cur && cur[0] === A && cur[1] === c) cls += ' cur';
+        h += '<td class="' + cls + '">' + a.join(' / ') + '</td>';
+      });
+      h += '</tr>';
+    });
+    $('pp-tab').innerHTML = h + '</tbody></table>';
+  }
+
+  function computeLR() {
+    if (!state.g || state.g.errors.length) return;
+    var g = state.g, lr = E.buildLR(g, state.kind, $('lr-aug').checked);
+    state.lr = { lr: lr };
+    [].forEach.call($('lr-kinds').children, function (b) { b.classList.toggle('active', b.dataset.k === state.kind); b.setAttribute('aria-pressed', b.dataset.k === state.kind ? 'true' : 'false'); });
+    var name = KINDS.filter(function (k) { return k[0] === state.kind; })[0][1];
+    var v = verdict('gray', lr.C.length + ' stanja') + verdict(lr.conf.length ? 'red' : 'green', lr.conf.length ? name + ': ' + lr.conf.length + ' ćelija s proturječjem' : 'gramatika je ' + name);
+    $('lr-verdict').innerHTML = v;
+    var cmp = KINDS.map(function (k) { var x = E.buildLR(g, k[0], $('lr-aug').checked); return k[1] + ': ' + (x.conf.length ? 'proturječje' : 'da'); }).join(' · ');
+    $('lr-cmp').textContent = 'Usporedba razreda: ' + cmp + (lr.aug ? '' : ' · Gramatika nije proširena (S nije na desnoj strani), pa stavka S → α• daje Prihvati().');
+    // stanja
+    var one = state.kind === 'LR1' || state.kind === 'LALR', P = lr.P;
+    var h = '<table class="t"><thead><tr><th>Stanje</th><th>Stavke</th><th>Prijelazi</th></tr></thead><tbody>';
+    lr.C.forEach(function (I, s) {
+      var grp = [], idx = {};
+      I.forEach(function (it) {
+        var k = it[0] + ',' + it[1];
+        if (idx[k] === undefined) { idx[k] = grp.length; grp.push({ it: it, la: [] }); }
+        if (one) grp[idx[k]].la.push(it[2]);
+      });
+      var items = grp.map(function (x) { return '<span class="it">' + esc(E.itemStr(P, x.it)) + (one ? ', ' + setStr(g, toSet(x.la)) : '') + '</span>'; }).join('<br>');
+      var tr = g.N.concat(g.T).filter(function (X) { return lr.trans[s + ' ' + X] !== undefined; }).map(function (X) { return esc(X) + ' → ' + lr.trans[s + ' ' + X]; }).join(', ');
+      var title = '' + s;
+      if (lr.merged) title += ' <span class="muted small">(iz LR(1) stanja ' + lr.merged.groups[s].join(', ') + ')</span>';
+      h += '<tr><td>' + title + '</td><td class="items">' + items + '</td><td class="mono small">' + (tr || '—') + '</td></tr>';
+    });
+    $('lr-states').innerHTML = h + '</tbody></table>';
+    renderLRTable();
+    runTrace('lr');
+  }
+  function toSet(a) { var o = {}; a.forEach(function (x) { o[x] = true; }); return o; }
+  function renderLRTable(cur) {
+    var g = state.g, lr = state.lr.lr, cols = g.T.concat([END]);
+    var h = '<table class="t"><thead><tr><th>Stanje</th>' + cols.map(function (c) { return '<th class="mono">' + sym(c) + '</th>'; }).join('') +
+      g.N.map(function (A, i) { return '<th class="mono"' + (i === 0 ? ' style="border-left:2px solid var(--line)"' : '') + '>' + sym(A) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    lr.C.forEach(function (I, s) {
+      h += '<tr><th>' + s + '</th>';
+      cols.forEach(function (c) {
+        var a = lr.act[s + ' ' + c] || [], cls = a.length > 1 ? 'cf' : (a.length ? 'mono' : 'emp');
+        if (cur && cur[0] === s && cur[1] === c) cls += ' cur';
+        h += '<td class="' + cls + '">' + a.map(function (v) { return esc(E.lrActStr(lr, v)); }).join('<br>') + '</td>';
+      });
+      g.N.forEach(function (A, i) {
+        var t = lr.ns[s + ' ' + A], cls = t === undefined ? 'emp' : 'mono';
+        if (cur && cur[0] === s && cur[1] === A) cls += ' cur';
+        h += '<td class="' + cls + '"' + (i === 0 ? ' style="border-left:2px solid var(--line)"' : '') + '>' + (t === undefined ? '' : 'Stavi(' + t + ')') + '</td>';
+      });
+      h += '</tr>';
+    });
+    $('lr-tab').innerHTML = h + '</tbody></table>';
+  }
+
+  // ---------- tragovi ----------
+  function runTrace(k) {
+    var g = state.g; if (!g || g.errors.length || !state[k]) return;
+    var w = E.tokenize($(k + '-in').value);
+    var steps = k === 'll' ? E.paRun(g, w, state.ll.t) : k === 'pp' ? E.ppRun(g, w, state.pp.t) : E.lrRun(g, w, state.lr.lr);
+    state[k].steps = steps; state.cur[k] = 0;
+    renderTrace(k);
+  }
+  function stackStr(arr) { return arr.map(esc).join(''); }
+  function renderTrace(k) {
+    var steps = state[k].steps, c = state.cur[k], g = state.g;
+    var box = document.querySelector('[data-ctl="' + k + '"] [data-a="cnt"]');
+    box.textContent = c + ' / ' + steps.length;
+    var h = '<table class="t"><thead><tr><th>Korak</th><th>Stog</th><th>Ulaz</th><th>Akcija</th></tr></thead><tbody>';
+    for (var i = 0; i < c; i++) {
+      var s = steps[i];
+      h += '<tr' + (i === c - 1 ? ' class="cur"' : '') + '><td>' + (i + 1) + '</td><td class="mono">' + stackCell(k, s) + '</td><td class="mono">' + esc(s.input.join('')) + '</td><td>' + actionCell(k, s) + '</td></tr>';
+    }
+    h += '</tbody></table>';
+    $(k + '-trace').innerHTML = c ? h : '<p class="muted small" style="margin:8px 10px">Pritisni „Korak ▶” za prvi korak.</p>';
+    var dec = $(k + '-dec');
+    dec.className = 'stepbox';
+    var last = c ? steps[c - 1] : null;
+    if (!last) {
+      dec.innerHTML = k === 'lr' ? 'Na početku je na stogu ∇ 0 (početno stanje), a ulaz završava znakom ⊥.' : (k === 'll' ? 'Na početku je na stogu ∇' + esc(g.S) + ', a ulaz završava znakom ⊥.' : 'Na početku je na stogu samo ∇, a ulaz završava znakom ⊥.');
+    } else {
+      dec.innerHTML = explain(k, last);
+      if (last.kind === 'accept') dec.className = 'stepbox ok';
+      if (last.kind === 'reject' || last.kind === 'conflict' || last.kind === 'findfail') dec.className = 'stepbox err';
+    }
+    // isticanje ćelije u tablici
+    if (k === 'll') renderLLTable(last ? [last.top, last.a] : null);
+    if (k === 'pp') renderPPTable(last ? [last.top, last.a] : null);
+    if (k === 'lr') renderLRTable(last ? [last.s, last.a] : null);
+  }
+  function stackCell(k, s) {
+    if (k !== 'lr') return stackStr(s.stack);
+    var out = [BOT, String(s.st[0])];
+    for (var i = 0; i < s.sy.length; i++) { out.push(s.sy[i]); out.push(String(s.st[i + 1])); }
+    return esc(out.join(' '));
+  }
+  function actionCell(k, s) {
+    var g = state.g;
+    if (k === 'll') {
+      if (s.kind === 'conflict') return '<span class="err">proturječje</span>';
+      if (s.kind === 'reject') return '<span class="err">Odbaci;</span>';
+      return '<span class="mono">' + esc(E.actStr(s.act)) + '</span>' + (s.act.prod >= 0 ? ' <span class="muted small">(' + (s.act.prod + 1) + ')</span>' : '');
+    }
+    if (k === 'pp') {
+      if (s.kind === 'shift') return 'Pomakni';
+      if (s.kind === 'reduce') return 'Pronađi <span class="muted small">(Reduciraj' + (s.prod + 1) + ': ' + esc(E.pstr(g.P[s.prod])) + ')</span>';
+      if (s.kind === 'accept') return 'Pronađi <span class="muted small">(Prihvati)</span>';
+      if (s.kind === 'findfail') return '<span class="err">Pronađi (Odbaci)</span>';
+      if (s.kind === 'conflict') return '<span class="err">proturječje</span>';
+      return '<span class="err">Odbaci</span>';
+    }
+    if (s.kind === 'conflict') return '<span class="err">proturječje</span>';
+    if (s.kind === 'reject') return '<span class="err">Odbaci()</span>';
+    return '<span class="mono">' + esc(E.lrActStr(state.lr.lr, s.v)) + '</span>';
+  }
+  function explain(k, s) {
+    var g = state.g;
+    if (k === 'll') {
+      var cellTxt = 'ćelija (' + esc(s.top) + ', ' + esc(s.a) + ')';
+      if (s.kind === 'conflict') return '<b>Proturječje:</b> ' + cellTxt + ' sadrži više akcija (' + s.acts.map(function (a) { return '<code>' + esc(E.actStr(a)) + '</code>'; }).join(' i ') + '). Gramatika nije LL(1), pa parser ne može odlučiti.';
+      if (s.kind === 'reject') return '<b>Odbaci:</b> ' + cellTxt + ' je prazna. Niz nije u jeziku gramatike (ili ulazni znak nije završni znak gramatike).';
+      if (s.kind === 'accept') return '<b>Prihvati:</b> na stogu je samo ∇, a pročitan je ⊥. Niz je u jeziku.';
+      var a = s.act, why;
+      if (a.prod >= 0) {
+        var p = g.P[a.prod];
+        why = 'Primjenjuje se produkcija (' + (a.prod + 1) + ') <code>' + esc(E.pstr(p)) + '</code>, jer je „' + esc(s.a) + '” ∈ PRIMIJENI(' + (a.prod + 1) + ').';
+      } else why = 'Na vrhu je završni znak jednak ulaznom, pa se izvlači i čita sljedeći znak.';
+      return cellTxt + ': <code>' + esc(E.actStr(a)) + '</code> ' + why + (a.mv === 'Zadrži' ? ' Zadrži: ulazni znak ostaje isti.' : '');
+    }
+    if (k === 'pp') {
+      var c = 'Vrh stoga ' + esc(s.top) + ', ulaz „' + esc(s.a) + '”: ';
+      if (s.kind === 'shift') return c + 'vrijedi IspodZnaka(' + esc(s.top) + ', ' + esc(s.a) + '), pa se ulazni znak stavlja na stog (<b>Pomakni</b>).';
+      if (s.kind === 'reduce') return c + 'vrijedi ReduciranZnakom(' + esc(s.top) + ', ' + esc(s.a) + '), pa <b>Pronađi</b> traži desnu stranu na vrhu stoga. Pronađena je <code>' + esc(E.pstr(g.P[s.prod])) + '</code>, pa se reducira.';
+      if (s.kind === 'accept') return c + 'na stogu je ∇' + esc(g.S) + ', a ulaz je ⊥. <b>Prihvati</b>.';
+      if (s.kind === 'findfail') return c + '<b>Pronađi</b> nije našao nijednu desnu stranu na vrhu stoga, pa je akcija Odbaci.';
+      if (s.kind === 'conflict') return c + 'vrijede obje relacije. To je <b>proturječje Pomakni/Reduciraj</b>, pa parser ne zna što učiniti.';
+      return c + 'nijedna relacija ne vrijedi. <b>Odbaci</b>.';
+    }
+    var lr = state.lr.lr, cc = 'Stanje ' + s.s + ', ulaz „' + esc(s.a) + '”: ';
+    if (s.kind === 'shift') return cc + 'Akcija[' + s.s + ', ' + esc(s.a) + '] = <code>Pomakni(' + s.v.n + ')</code>. Na stog idu znak i stanje ' + s.v.n + '.';
+    if (s.kind === 'reduce') {
+      var p2 = lr.P[s.v.n];
+      return cc + '<code>' + esc(E.lrActStr(lr, s.v)) + '</code>. Sa stoga se skida ' + (2 * p2[1].length) + ' elemenata (znakovi i stanja), na vrhu ostaje stanje ' + s.after + ', a NovoStanje[' + s.after + ', ' + esc(p2[0]) + '] = Stavi(' + s.goto + ').';
+    }
+    if (s.kind === 'accept') return cc + '<b>Prihvati()</b>. Niz je u jeziku.';
+    if (s.kind === 'conflict') return cc + 'ćelija ima više akcija (' + s.acts.map(function (v) { return esc(E.lrActStr(lr, v)); }).join(' / ') + '). To je proturječje, pa ovaj parser nije determinističan.';
+    return cc + 'prazna ćelija, <b>Odbaci()</b>.';
+  }
+
+  // ---------- početak ----------
+  var hash = (location.hash || '').replace('#', '');
+  var first = PRESETS.filter(function (p) { return p.tab === (hash === 'pp' || hash === 'lr' ? hash : 'll1'); })[0];
+  loadPreset(first, false);
+  selectTab(hash === 'pp' || hash === 'lr' ? hash : 'll1');
+})();
+</script>
+</body>
+</html>
