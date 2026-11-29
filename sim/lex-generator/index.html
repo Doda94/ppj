@@ -83,8 +83,8 @@
 
   <div class="panel">
     <h2>Primjeri</h2>
-    <div class="row" id="presets" style="gap:6px"></div>
-    <p class="note" id="presetnote"></p>
+    <div class="presets" id="presets"><span class="presets-label">Primjeri iz Quick Guidea i ispita</span></div>
+    <div class="preset-note" id="presetnote"></div>
   </div>
 
   <section class="panel" aria-labelledby="hr">
@@ -149,22 +149,34 @@
 
   var WS = ['[ \\t\\n]+', '', true];
   var PRESETS = [
-    { id: 'kr', name: 'Ključna riječ ili identifikator', input: 'ako123=3121 ako onda x1',
+    { id: 'jir3', src: 'JIR 25 · Q3', name: 'ako2<piondaret=7', ref: 'Quick Guide L1, primjer 1.1', input: 'ako2<piondaret=7',
+      note: 'Od „a”: r1 prihvaća „ako2” (4 znaka), a r4 samo „ako” (3), pa pobjeđuje dulji r1 (P3). Od „p”: r1 prihvaća cijeli „piondaret”, a r3 samo „pi”. Očekivani izlaz: ako2 (r1), < (r8), piondaret (r1), = (r6), 7 (r2).',
+      rules: [['[a-z]+[0-9]*', 'r1'], ['[0-9]+', 'r2'], ['pi', 'r3'], ['ako', 'r4'], ['onda', 'r5'], ['=', 'r6'], ['i', 'r7'], ['<', 'r8']] },
+    { id: 'l1z1', src: 'Zadatak 1 · L1', name: 'aabcab', ref: 'Quick Guide L1, zadatak 1', input: 'aabcab',
+      note: 'Prefiks „aab” prihvaćaju i r1 i r2 (iste duljine), pa odlučuje redoslijed (P2): pobjeđuje r1. Usporedi s „Do iduće jedinke”.',
+      rules: [['(a|b)+', 'r1'], ['a(a|b)*b', 'r2'], ['bb', 'r3'], ['c', 'r4']] },
+    { id: 'l7p2', src: 'Primjer 7.2 · L7', name: 'Oporavak: abxcd', ref: 'Quick Guide L7, primjer 7.2', input: 'abxcd',
+      note: '„x” nije prefiks nijednog izraza, pa se odbacuje (ispisuje kao pogreška) i analiza se nastavlja od sljedećeg znaka. Probaj i „acab”.',
+      rules: [['ab', 'r1'], ['cd', 'r2']] },
+    { id: 'l7z1', src: 'Zadatak 1 · L7', name: 'ab#12$', ref: 'Quick Guide L7, zadatak 1', input: 'ab#12$',
+      note: 'Znakovi # i $ nemaju pravilo: svaki se odbacuje kao pogreška, a valjane jedinke prije i poslije ostaju iste.',
+      rules: [['[a-z]+', 'r1'], ['[0-9]+', 'r2']] },
+    { id: 'kr', src: 'Knjiga 2.9', name: 'Ključna riječ ili identifikator', input: 'ako123=3121 ako onda x1',
       note: 'Niz „ako123“ moguće je grupirati kao ključnu riječ ako + konstantu 123 ili kao jedan identifikator. Najdulje podudaranje bira identifikator; sam „ako“ prihvaćaju i KR_AKO i IDN, pa odlučuje redoslijed (knjiga, tablica 2.3 i slika 2.20).',
       rules: [['ako', 'KR_AKO'], ['onda', 'KR_ONDA'], ['inace', 'KR_INACE'], ['[a-zA-Z][a-zA-Z0-9]*', 'IDN'], ['[0-9]+', 'KON'], ['=', 'OP_PRIDRUZI'], ['<', 'OP_MANJE'], WS] },
-    { id: 'rel', name: '< i <=, = i ==', input: 'a<=b == c = d < e',
+    { id: 'rel', src: 'Pojam', name: '< i <=, = i ==', input: 'a<=b == c = d < e',
       note: 'Operatori koji su prefiks drugih operatora: simulator čita dalje dok može i pamti zadnje prihvaćanje, pa „<=“ pobjeđuje „<“, a „==“ pobjeđuje „=“. Pogledaj korak „odluka“ i vraćanje kazaljke Završetak.',
       rules: [['==', 'OP_JEDNAKO'], ['=', 'OP_PRIDRUZI'], ['<=', 'OP_MANJEJ'], ['<', 'OP_MANJE'], ['>=', 'OP_VECEJ'], ['>', 'OP_VECE'], ['[a-zA-Z][a-zA-Z0-9]*', 'IDN'], ['[0-9]+', 'KON'], WS] },
-    { id: 'real', name: '1.5 ili 1 . 5', input: '1.5 12 3. .7 4.56.7',
+    { id: 'real', src: 'Pojam', name: '1.5 ili 1 . 5', input: '1.5 12 3. .7 4.56.7',
       note: 'Realni broj 1.5 mogao bi biti i INT, TOCKA, INT. Najdulje podudaranje bira REAL. Kod „3.“ simulator pročita točku, ali jer iza nje nema znamenke, vraća se na „3“ i točka postaje zasebna jedinka.',
       rules: [['[0-9]+\\.[0-9]+', 'REAL'], ['[0-9]+', 'INT'], ['\\.', 'TOCKA'], WS] },
-    { id: 'err', name: 'Oporavak od pogreške', input: 'x1 = 5 # y @@ 2',
+    { id: 'err', src: 'Knjiga 2.9.5', name: 'Oporavak od pogreške', input: 'x1 = 5 # y @@ 2',
       note: 'Znakovi # i @ ne pripadaju nijednom pravilu: nijedan prefiks ostatka ulaza nije prihvaćen, pa se prvi znak izbacuje (ispisuje kao pogreška) i analiza se nastavlja od sljedećeg (knjiga 2.9.5).',
       rules: [['[a-zA-Z][a-zA-Z0-9]*', 'IDN'], ['[0-9]+', 'KON'], ['[=+*/-]', 'OPERATOR'], WS] },
-    { id: 'prio', name: 'Pogrešan redoslijed pravila', input: 'ako akoa onda',
+    { id: 'prio', src: 'Pojam (P2)', name: 'Pogrešan redoslijed pravila', input: 'ako akoa onda',
       note: 'IDN je naveden prije ključnih riječi, pa za jednako dugačke nizove (ako, onda) pobjeđuje IDN i ključne riječi nikad ne dobiju jedinku — pogledaj stupac „izdano“. Pomakni pravila ↑ da to popraviš.',
       rules: [['[a-zA-Z][a-zA-Z0-9]*', 'IDN'], ['ako', 'KR_AKO'], ['onda', 'KR_ONDA'], WS] },
-    { id: 'tab23', name: 'Tablica 2.3 iz knjige', input: 'cijena=1000 ako cijena < 500 onda x=1',
+    { id: 'tab23', src: 'Knjiga, tablica 2.3', name: 'Tablica 2.3 iz knjige', input: 'cijena=1000 ako cijena < 500 onda x=1',
       note: 'Pravila iz tablice 2.3: ključne riječi ako, onda, inace, identifikator, konstanta, operator pridruživanja i relacijski operator.',
       rules: [['ako', 'KR_AKO'], ['onda', 'KR_ONDA'], ['inace', 'KR_INACE'], ['[a-zA-Z]([a-zA-Z]|[0-9])*', 'IDN'], ['[0-9][0-9]*', 'KON'], ['=', 'OP_PRIDRUZI'], ['<', 'OP_REL'], WS] }
   ];
@@ -402,7 +414,8 @@
   var ph = $('presets');
   PRESETS.forEach(function (p) {
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn sm ex'; b.textContent = p.name; b.dataset.id = p.id;
+    b.type = 'button'; b.className = 'btn ex2 ex'; b.dataset.id = p.id;
+    b.innerHTML = '<span class="src">' + esc(p.src || '') + '</span><span class="nm">' + esc(p.name) + '</span>';
     b.onclick = function () { loadPreset(p.id); };
     ph.appendChild(b);
   });
@@ -412,7 +425,7 @@
     selPreset = id;
     rules = p.rules.map(function (r) { return { src: r[0], cls: r[1], discard: !!r[2] }; });
     $('src').value = p.input;
-    $('presetnote').textContent = p.note;
+    $('presetnote').innerHTML = (p.ref ? '<span class="ref">' + esc(p.ref) + '</span>' : '') + esc(p.note);
     Array.prototype.forEach.call(ph.querySelectorAll('.ex'), function (b) { b.classList.toggle('sel', b.dataset.id === id); });
     renderRules();
     rebuild();

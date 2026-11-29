@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Potisni automat s atributima (L-atributna prijevodna gramatika)</title>
+<script src="../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  textarea#gram { width: 100%; min-height: 150px; font: 14px/1.5 var(--mono); white-space: pre; overflow-x: auto; }
+  .prods { font: 13.5px/1.65 var(--mono); margin: 8px 0 0; padding: 0; list-style: none; }
+  .prods .pn { color: var(--muted); display: inline-block; min-width: 2.4em; }
+  .prods .rl { color: var(--muted); }
+  table.t td, table.t th { white-space: nowrap; }
+  table.t td.cur { box-shadow: inset 0 0 0 2px var(--accent-raw); }
+  table.t td.emp { color: var(--muted); }
+  table.t tr.cur td { background: var(--hl); color: var(--hl-ink); }
+  .tblwrap table.t tr.cur td:first-child { background: var(--hl); }
+  table.t td.mono, .mono { font-family: var(--mono); }
+  table.t td.small { font-size: 12.5px; }
+  .ctlrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 6px 0; }
+  .ctlrow label { display: block; font-size: 13px; color: var(--muted); }
+  .ctlrow input[type=text] { width: 300px; max-width: 100%; font-family: var(--mono); }
+  .note { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }
+  .note:empty { display: none; }
+  .verdicts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .resbox { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; font-size: 14px; }
+  .resbox:empty { display: none; }
+  .resbox .chip { font-family: var(--mono); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+  .syntax { font: 12.5px/1.6 var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap wide">
+  <div class="topbar">
+    <h1>Potisni automat s atributima</h1>
+    <a class="btn popout" href="./" target="_blank" rel="noopener">↗ Otvori veći prikaz</a>
+  </div>
+  <p class="lead">L-atributna prijevodna gramatika u pojednostavljenom obliku → radna tablica (PRIMIJENI, akcija, što se upisuje u polja) → tablica potisnog automata → rad automata korak po korak, s poljima nasljednih svojstava i kazaljkama izvedenih svojstava na stogu (knjiga 4.3.3–4.3.4, Quick Guide E4–E5).</p>
+
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">💡</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Odaberi primjer iz ispita ili upiši svoju gramatiku, pa u „Rad automata” pritišći „Korak ▶”. Uz svaki znak na stogu vidiš polja: <b>▸ nasljedno</b> svojstvo čeka vrijednost, <b>↗ izvedeno</b> svojstvo je kazaljka na mjesto kamo će rezultat biti upisan. Zeleno je ono što je upisano u tom koraku.</div>
+  </div>
+
+  <section class="panel" aria-labelledby="hg">
+    <h2 id="hg">Gramatika</h2>
+    <div class="presets" id="presets"><span class="presets-label">Primjeri iz Quick Guidea i ispita</span></div>
+    <div class="preset-note" id="presetnote"></div>
+    <label for="gram" class="sr-only">Atributna prijevodna gramatika</label>
+    <textarea id="gram" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="gramhelp" style="margin-top:10px"></textarea>
+    <details class="toggle" id="gramhelp"><summary>Kako se piše gramatika</summary><div class="toggle-body syntax">
+      Produkcija: <code>A(n, i) → c(u) {Oduzmi}(x, y, z) A(m, j)   ; x ← n, y ← u, m ← z, i ← j</code><br>
+      · nezavršni znak počinje velikim slovom (A, E', T'), ulazni znak malim slovom (c, zn) ili je jedan znak (+, *, (, ));<br>
+      · svojstva se pišu u zagradi odmah iza znaka, bez razmaka; ε ili prazna desna strana za praznu produkciju;<br>
+      · iza „;” su <b>pravila preslikavanja</b>: <code>x ← y</code>, <code>(x, y) ← z</code> ili <code>c ← 0</code> (izvor je svojstvo ili konstanta);<br>
+      · akcija izlaznog znaka: <code>{Zbroj}: v = a1 + a2</code>, <code>{Broji}: g = (d = e) ? 0 : f + 1</code>, <code>{Ispiši}: ispiši k</code>;<br>
+      · početne vrijednosti nasljednih svojstava početnog znaka: <code>početno: r = 41</code>.<br>
+      Vrsta svojstva određuje se sama: svojstvo lijeve strane u koje se upisuje je izvedeno, ostala su nasljedna; svojstvo izlaznog znaka koje akcija računa je izvedeno, ostala su argumenti (nasljedna).
+    </div></details>
+    <div id="gerr" aria-live="polite"></div>
+    <ol class="prods" id="prods"></ol>
+    <label class="check-label" style="margin-top:8px"><input type="checkbox" id="practice"> Način vježbe (tablice su sakrivene dok ih ne otvoriš)</label>
+  </section>
+
+  <section class="panel" aria-labelledby="hp">
+    <h2 id="hp">Provjere i svojstva</h2>
+    <div class="verdicts" id="verdict"></div>
+    <details class="toggle res" open><summary>Svojstva znakova (nasljedna i izvedena)</summary><div class="toggle-body"><div class="tblwrap" id="attrs"></div></div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="hr">
+    <h2 id="hr">Radna tablica produkcija</h2>
+    <p class="note">Kao u Quick Guideu (E5): izlazni znakovi lijevo od prvog znaka koji ide na stog izvrše se odmah (<code>Izlaz(ξφ)</code>), ostali idu na stog. Pravilo s dostupnim izvorom upisuje vrijednost, a s nedostupnim postavlja kazaljku.</p>
+    <details class="toggle res" open><summary>Radna tablica</summary><div class="toggle-body"><div class="tblwrap" id="work"></div></div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="ht">
+    <h2 id="ht">Tablica potisnog automata</h2>
+    <details class="toggle res" open><summary>Tablica</summary><div class="toggle-body"><div class="tblwrap" id="tab"></div><p class="note">Retci: nezavršni znakovi, ulazni znakovi koji idu na stog (T'), izlazni znakovi koji idu na stog i ∇. Prazna ćelija znači <code>Odbaci;</code>.</p></div></details>
+  </section>
+
+  <section class="panel" aria-labelledby="hrun">
+    <h2 id="hrun">Rad automata</h2>
+    <div class="ctlrow">
+      <div><label for="inp">Ulazni niz (vrijednosti u zagradi, npr. c(5))</label><input type="text" id="inp" spellcheck="false" autocomplete="off" autocapitalize="off"></div>
+      <div class="toolbar" id="ctl">
+        <button class="btn" type="button" data-a="reset">⏮ Reset</button>
+        <button class="btn" type="button" data-a="back">◀ Natrag</button>
+        <button class="btn primary" type="button" data-a="next">Korak ▶</button>
+        <button class="btn" type="button" data-a="end">Do kraja ⏭</button>
+        <span class="badge" data-a="cnt" aria-live="polite"></span>
+      </div>
+    </div>
+    <div class="stepbox" id="dec" aria-live="polite"></div>
+    <p class="legend-inline">Stog nakon koraka (∇ lijevo, vrh desno) · ▸ nasljedno svojstvo · ↗ izvedeno svojstvo / vrijednost ulaznog znaka (kazaljka)</p>
+    <div class="stackviz" id="viz" aria-label="Sadržaj stoga"></div>
+    <div class="resbox" id="res"></div>
+    <details class="toggle" open><summary>Trag (tablica koraka)</summary><div class="toggle-body"><div class="tblwrap" id="trace"></div></div></details>
+  </section>
+
+  <p class="footer"><a href="../../index.html">← sve simulacije</a> · Zapis prema knjizi S. Srbljić, 4.3.3–4.3.4, i Quick Guideu „4. Semantička analiza”.</p>
+</div>
+<script src="engine.js"></script>
+<script src="presets.js"></script>
+<script>
+(function () {
+  'use strict';
+  var A = window.PPJAttr, PRESETS = window.PPJAttrPresets, END = A.END;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var state = { G: null, steps: null, cur: 0, preset: null };
+
+  // ---------- primjeri ----------
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ex2'; b.dataset.id = p.id;
+    b.innerHTML = '<span class="src">' + esc(p.src) + '</span><span class="nm">' + esc(p.name) + '</span>';
+    b.addEventListener('click', function () { loadPreset(p); });
+    $('presets').appendChild(b);
+  });
+  function loadPreset(p) {
+    state.preset = p.id;
+    $('gram').value = p.g;
+    $('inp').value = p.input;
+    $('presetnote').innerHTML = '<span class="ref">' + esc(p.ref) + '</span>' + esc(p.note);
+    [].forEach.call(document.querySelectorAll('#presets .ex2'), function (b) { b.classList.toggle('sel', b.dataset.id === p.id); });
+    try { history.replaceState(null, '', location.pathname + location.search + '#p=' + p.id); } catch (e) { /* file:// */ }
+    recompute();
+  }
+  $('gram').addEventListener('input', function () {
+    state.preset = null; $('presetnote').innerHTML = '';
+    [].forEach.call(document.querySelectorAll('#presets .ex2'), function (b) { b.classList.remove('sel'); });
+    recompute();
+  });
+  $('inp').addEventListener('input', runTrace);
+  $('practice').addEventListener('change', function () {
+    var on = this.checked;
+    [].forEach.call(document.querySelectorAll('details.res'), function (d) { d.open = !on; });
+  });
+  $('ctl').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b || !state.steps) return;
+    var n = state.steps.length - 1, c = state.cur;
+    if (b.dataset.a === 'reset') c = 0;
+    if (b.dataset.a === 'back') c = Math.max(0, c - 1);
+    if (b.dataset.a === 'next') c = Math.min(n, c + 1);
+    if (b.dataset.a === 'end') c = n;
+    state.cur = c; renderRun();
+  });
+
+  // ---------- izračun ----------
+  function clearAll() { ['verdict', 'attrs', 'work', 'tab', 'dec', 'viz', 'res', 'trace'].forEach(function (id) { $(id).innerHTML = ''; }); state.steps = null; }
+  function recompute() {
+    var G = A.parse($('gram').value);
+    state.G = G;
+    var h = '';
+    if (G.errors.length) h += '<div class="verdict err">' + G.errors.map(esc).join('<br>') + '</div>';
+    if (G.warnings.length) h += '<div class="verdict warn">' + G.warnings.map(esc).join('<br>') + '</div>';
+    $('gerr').innerHTML = h;
+    if (G.errors.length || !G.plan) { $('prods').innerHTML = ''; clearAll(); return; }
+    $('prods').innerHTML = G.prods.map(function (p, i) {
+      return '<li><span class="pn">(' + (i + 1) + ')</span>' + esc(A.prodStr(p)) + (p.rules.length ? '   <span class="rl">' + esc(p.rules.map(function (r) { return r.text; }).join(', ')) + '</span>' : '') + '</li>';
+    }).join('') + Object.keys(G.actions).map(function (o) { return '<li><span class="pn"></span><span class="rl">' + esc(o + ': ' + G.actions[o].body) + '</span></li>'; }).join('');
+    renderChecks(); renderAttrs(); renderWork(); renderTable(); runTrace();
+  }
+  function tag(cls, t) { return '<span class="tag ' + cls + '">' + t + '</span>'; }
+  function renderChecks() {
+    var G = state.G, v = [];
+    v.push(tag('green', 'L-atributna: da'));
+    v.push(tag('green', 'pojednostavljeni oblik: da'));
+    v.push(tag(G.ll1.length ? 'red' : 'green', 'ulazna gramatika LL(1): ' + (G.ll1.length ? 'ne' : 'da')));
+    v.push(tag('gray', 'T\' = {' + G.tprime.join(', ') + '}'));
+    var h = v.join('');
+    if (G.ll1.length) h += '<div class="verdict err" style="flex-basis:100%">' + G.ll1.map(function (c) { return 'PRIMIJENI(' + (c.p1 + 1) + ') ∩ PRIMIJENI(' + (c.p2 + 1) + ') = {' + c.common.map(esc).join(', ') + '} za ' + esc(c.A); }).join('<br>') + '</div>';
+    $('verdict').innerHTML = h;
+  }
+  function renderAttrs() {
+    var G = state.G, rows = [];
+    G.N.forEach(function (X) {
+      var p = G.prods.filter(function (q) { return q.lhs.sym === X; })[0], k = G.sig[X].kinds;
+      var inh = p.lhs.attrs.filter(function (a, i) { return k[i] === 'inh'; }), syn = p.lhs.attrs.filter(function (a, i) { return k[i] === 'syn'; });
+      rows.push([X, 'nezavršni', inh, syn]);
+    });
+    G.O.forEach(function (o) {
+      var occ = null; G.prods.some(function (p) { return p.rhs.some(function (x) { if (x.sym === o) { occ = { p: p, x: x }; return true; } return false; }); });
+      var inh = occ.x.attrs.filter(function (a) { return occ.p.attr[a].kind === 'inh'; }), syn = occ.x.attrs.filter(function (a) { return occ.p.attr[a].kind === 'syn'; });
+      rows.push([o, 'izlazni (akcija)', inh, syn]);
+    });
+    var h = '<table class="t"><thead><tr><th>Znak</th><th>Vrsta znaka</th><th>Nasljedna (▸ polje za vrijednost)</th><th>Izvedena (↗ kazaljka)</th></tr></thead><tbody>';
+    rows.forEach(function (r) { h += '<tr><td class="mono"><b>' + esc(r[0]) + '</b></td><td>' + r[1] + '</td><td class="mono">' + (r[2].join(', ') || '—') + '</td><td class="mono">' + (r[3].join(', ') || '—') + '</td></tr>'; });
+    h += '</tbody></table><p class="note">Imena svojstava su lokalna za svaku produkciju (u tablici su imena iz prve produkcije u kojoj se znak pojavljuje). Vrijednost ulaznog znaka (npr. c(5)) ponaša se kao izvedeno svojstvo.</p>';
+    $('attrs').innerHTML = h;
+  }
+  function renderWork() {
+    var G = state.G, bad = {};
+    G.ll1.forEach(function (c) { bad[c.p1] = bad[c.p2] = 1; });
+    var h = '<table class="t"><thead><tr><th>#</th><th>Produkcija</th><th>PRIMIJENI</th><th>Akcija</th><th class="wrap">Što se upisuje u polja</th></tr></thead><tbody>';
+    G.plan.forEach(function (pl, i) {
+      var p = G.prods[i];
+      h += '<tr><td>' + (i + 1) + '</td><td class="mono">' + esc(A.prodStr(p, true)) + '</td><td class="mono' + (bad[i] ? ' cf' : '') + '">{' + A.order(G, G.sel[i]).map(esc).join(', ') + '}' + (pl.kind === 'term' ? '' : '') + '</td><td class="mono small">' + esc(pl.act) + '</td><td class="wrap small">' + (pl.fields.length ? pl.fields.map(esc).join('<br>') : '—') + '</td></tr>';
+    });
+    G.orows.forEach(function (o, k) { h += '<tr' + (k === 0 ? ' class="sep"' : '') + '><td></td><td class="mono">' + esc(o) + ' na vrhu</td><td>svi</td><td class="mono small">Izlaz; Izvuci; Zadrži;</td><td class="wrap small">izvrši akciju ' + esc(o) + (G.actions[o] ? ' (' + esc(G.actions[o].body) + ')' : '') + '; rezultat upiši na mjesto kazaljke</td></tr>'; });
+    G.tprime.forEach(function (b, k) { h += '<tr' + (k === 0 && !G.orows.length ? ' class="sep"' : '') + '><td></td><td class="mono">' + esc(b) + ' (T\')</td><td class="mono">{' + esc(b) + '}</td><td class="mono small">Izvuci; Pomakni;</td><td class="wrap small">pročitanu vrijednost upiši na mjesto kazaljke uz ' + esc(b) + '</td></tr>'; });
+    h += '<tr><td></td><td class="mono">∇</td><td class="mono">{⊥}</td><td class="mono small">Prihvati;</td><td class="wrap small">—</td></tr>';
+    $('work').innerHTML = h + '</tbody></table>';
+  }
+  function renderTable(cur) {
+    var G = state.G, t = G.table;
+    var h = '<table class="t"><thead><tr><th>Stog</th>' + t.cols.map(function (c) { return '<th class="mono">' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    t.rows.forEach(function (R) {
+      h += '<tr><th class="mono">' + esc(R) + '</th>';
+      t.cols.forEach(function (c) {
+        var a = t.cell[R][c], cls = a.length > 1 ? 'cf' : (a.length ? 'mono small' : 'emp');
+        if (cur && cur[0] === R && cur[1] === c) cls += ' cur';
+        h += '<td class="' + cls + '">' + a.map(function (x) { return esc(x.text) + (x.prod >= 0 ? ' <span class="muted">(' + (x.prod + 1) + ')</span>' : ''); }).join('<br>') + '</td>';
+      });
+      h += '</tr>';
+    });
+    $('tab').innerHTML = h + '</tbody></table>';
+  }
+
+  // ---------- rad automata ----------
+  function runTrace() {
+    var G = state.G; if (!G || G.errors.length || !G.plan) return;
+    var tk = A.tokenizeInput(G, $('inp').value);
+    if (tk.error) { state.steps = null; $('dec').className = 'stepbox err'; $('dec').innerHTML = esc(tk.error); $('viz').innerHTML = ''; $('trace').innerHTML = ''; $('res').innerHTML = ''; return; }
+    state.steps = A.run(G, tk.tokens).steps; state.cur = 0;
+    renderRun();
+  }
+  function stackText(st) {
+    return st.stack.map(function (e) {
+      return esc(e.label) + (e.fields.length ? '[' + e.fields.map(function (f) { return esc(f.name + (f.text[0] === ':' ? ': —' : f.text.replace(/^= /, '=').replace(/^→ /, '→'))); }).join(', ') + ']' : '');
+    }).join(' ');
+  }
+  function renderRun() {
+    var steps = state.steps, c = state.cur, st = steps[c];
+    document.querySelector('#ctl [data-a="cnt"]').textContent = c + ' / ' + (steps.length - 1);
+    var dec = $('dec');
+    dec.className = 'stepbox' + (st.kind === 'accept' ? ' ok' : (st.kind === 'reject' || st.kind === 'error' || st.kind === 'conflict') ? ' err' : '');
+    dec.innerHTML = (c ? '<b>Korak ' + c + '.</b> ' : '') + st.text + (st.notes && st.notes.length ? '<ul>' + st.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' : '');
+    // stog
+    $('viz').innerHTML = st.stack.map(function (e, i) {
+      var top = i === st.stack.length - 1;
+      return '<div class="cell ' + e.type + (top ? ' top' : '') + '"><span class="sy">' + esc(e.label) + '</span>' + e.fields.map(function (f) {
+        var v = f.text[0] === ':' ? '—' : f.text.replace(/^= /, '').replace(/^→ /, '→ ');
+        return '<span class="fld ' + f.kind + (f.fresh ? ' fresh' : '') + '">' + esc(f.name) + ' <b>' + esc(v) + '</b></span>';
+      }).join('') + '</div>';
+    }).join('') + '<span class="toplbl">← vrh</span>';
+    // rezultati
+    var r = [];
+    if (st.output.length) r.push('<span class="chip ok">ispis: ' + st.output.map(esc).join(', ') + '</span>');
+    st.roots.forEach(function (x) { r.push('<span class="chip ' + (x.has ? 'ok' : 'gray') + '">' + esc(state.G.S + '.' + x.name) + ' = ' + (x.has ? esc(x.value) : '—') + '</span>'); });
+    $('res').innerHTML = r.join('');
+    // trag
+    var h = '<table class="t"><thead><tr><th>Korak</th><th>Stog (vrh desno)</th><th>Ulaz</th><th>Akcija</th></tr></thead><tbody>';
+    for (var i = 0; i <= c; i++) {
+      var s = steps[i];
+      h += '<tr' + (i === c ? ' class="cur"' : '') + '><td>' + (i || '—') + '</td><td class="mono small">' + stackText(s) + '</td><td class="mono small">' + esc(s.input.join(' ')) + '</td><td class="mono small">' + (s.act ? esc(s.act) + (s.prod !== undefined ? ' <span class="muted">(' + (s.prod + 1) + ')</span>' : '') : '<span class="muted">početak</span>') + '</td></tr>';
+    }
+    $('trace').innerHTML = h + '</tbody></table>';
+    renderTable(st.topSym && st.a ? [st.topSym, st.a] : null);
+  }
+
+  // ---------- početak ----------
+  var m = /p=([a-z0-9]+)/.exec(location.hash || ''), first = PRESETS[0];
+  if (m) PRESETS.forEach(function (p) { if (p.id === m[1]) first = p; });
+  loadPreset(first);
+})();
+</script>
+</body>
+</html>

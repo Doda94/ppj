@@ -57,6 +57,9 @@ U `<head>` svake simulacije uključiti prije tijela stranice (sprječava bljesak
 - **Kod i tipke:** inline `<code>` (ili `.code-inline`), `<pre class="code">`, `<kbd>` / `.kbd`
 - **Navigacija i napredak:** `.tabs` / `.tab`, `.stepper` / `.step` (`.done`, `.active`), `.progress` / `.progress-bar` (tanki indikator ispod `.ctrl` toolbar-a ili unutar steppera), `[data-tooltip="..."]`
 - **Legenda grafa:** `.glegend` (uzorci `.dot` / `.dot.final` / `.dot.active` / `.dot.src` (polazno stanje novog prijelaza), `.start` (početno stanje = ulazna strelica) i `.ln` / `.ln.act`) iznad svakog SVG automata u `.gwrap`
+- **Primjeri iz ispita:** `.presets` (+ `.presets-label`) s gumbima `.btn.ex2` (`<span class="src">MI 24/25 · zad. 2</span><span class="nm">Kratko ime</span>`, odabrani `.sel`) i `.preset-note` (`.ref` = poveznica na odjeljak Quick Guidea)
+- **Objašnjenje koraka:** `.stepbox` (`.ok`, `.err`), radne tablice `table.t` s `td.cf` (proturječje), `tr.sep` (razdjelnik redaka T'/∇) i `td.wrap`
+- **Stog s poljima:** `.stackviz` > `.cell` (`.N`, `.T`, `.O`, `.B`, `.top`) > `.sy` + `.fld` (`.inh`, `.syn`, `.val`, `.fresh`), za potisni automat s atributima
 - **Upute na vrhu:** `.callout.info` s ikonom i „Što radim ovdje?“ — jedna kratka rečenica o prvom koraku, vidljiva i u embedu
 - **SVG automati:** `svg .node`, `.node.final`, `.node.active`, `.node.sel`, `.node.src`, `.ring`, `.nid`, `.edge`, `.edge.active`, `.arr`, `.arr.act`, `.lbl`, `.lbl.act`, `.acc`, `.cap`
 
