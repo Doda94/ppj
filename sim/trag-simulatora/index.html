@@ -127,7 +127,7 @@
   <div class="embed-grid">
   <section class="panel">
     <h2>1 · Pravila i ulazni niz</h2>
-    <div class="row scrollrow" id="presets" style="gap:6px;margin-bottom:10px"></div>
+    <div class="presets" id="presets" style="margin-bottom:10px"><span class="presets-label">Primjeri iz Quick Guidea i ispita</span></div>
     <div id="rules"></div>
     <div class="row" style="margin-top:8px;gap:8px">
       <button class="btn" type="button" id="addRule">+ Dodaj pravilo</button>
@@ -197,15 +197,23 @@
   function $(id) { return document.getElementById(id); }
 
   var PRESETS = [
-    { name: 'Ključna riječ vs IDN', mode: 'dfa', input: 'ako1=ako',
+    { src: 'Primjer 6.3 · L6', name: 'Povrat: abcab', mode: 'dfa', input: 'abcab',
+      rules: [{ src: 'ab', cls: 'r1' }, { src: 'abcc', cls: 'r2' }, { src: '(a|b|c)', cls: 'r3' }] },
+    { src: 'Zadatak 1 · L6', name: 'abd', mode: 'dfa', input: 'abd',
+      rules: [{ src: 'a', cls: 'r1' }, { src: 'abc', cls: 'r2' }] },
+    { src: 'Moodle · kazaljke', name: 'IVA / RIVA', mode: 'dfa', input: 'IVAJEKRIVA',
+      rules: [{ src: 'IVA', cls: 'r1' }, { src: 'RIVA', cls: 'r2' }] },
+    { src: 'Primjer 7.2 · L7', name: 'Oporavak: abxcd', mode: 'nfa', input: 'abxcd',
+      rules: [{ src: 'ab', cls: 'r1' }, { src: 'cd', cls: 'r2' }] },
+    { src: 'Pojam', name: 'Ključna riječ vs IDN', mode: 'dfa', input: 'ako1=ako',
       rules: [{ src: 'ako', cls: 'KR_AKO' }, { src: '[a-z][a-z0-9]*', cls: 'IDN' }, { src: '=', cls: 'OP' }, { src: '[0-9]+', cls: 'KON' }] },
-    { name: 'Najdulji prefiks', mode: 'dfa', input: 'bbacca',
+    { src: 'Pojam', name: 'Najdulji prefiks', mode: 'dfa', input: 'bbacca',
       rules: [{ src: 'a(b|c)*a', cls: 'R1' }, { src: 'b(a|c)*b', cls: 'R2' }, { src: 'c+', cls: 'R3' }] },
-    { name: 'Vraćanje kazaljke', mode: 'dfa', input: 'abcde',
+    { src: 'Pojam', name: 'Vraćanje kazaljke', mode: 'dfa', input: 'abcde',
       rules: [{ src: 'abc', cls: 'R1' }, { src: 'd', cls: 'R2' }, { src: 'e', cls: 'R3' }] },
-    { name: 'Oporavak od pogreške', mode: 'nfa', input: 'ab#12',
+    { src: 'Pojam', name: 'Oporavak od pogreške', mode: 'nfa', input: 'ab#12',
       rules: [{ src: '[a-z]+', cls: 'IDN' }, { src: '[0-9]+', cls: 'KON' }] },
-    { name: 'Prefiksni operatori', mode: 'dfa', input: 'a<=b==c',
+    { src: 'Pojam', name: 'Prefiksni operatori', mode: 'dfa', input: 'a<=b==c',
       rules: [{ src: '==', cls: 'EQ' }, { src: '=', cls: 'ASSIGN' }, { src: '<=', cls: 'LE' }, { src: '<', cls: 'LT' }, { src: '[a-z]+', cls: 'IDN' }] }
   ];
 
@@ -544,7 +552,8 @@
   var ph = $('presets');
   PRESETS.forEach(function (p, idx) {
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip ex'; b.textContent = p.name;
+    b.type = 'button'; b.className = 'btn ex2 ex';
+    b.innerHTML = '<span class="src">' + p.src + '</span><span class="nm">' + p.name + '</span>';
     b.onclick = function () {
       rules = p.rules.map(function (r) { return { src: r.src, cls: r.cls }; });
       $('inp').value = p.input;

@@ -147,6 +147,35 @@
   }
   function pstr(p) { return p[0] + ' → ' + (p[1].length ? p[1].join(' ') : 'ε'); }
 
+  /* Pomoćna tablica za SLIJEDI kao u Quick Guideu (S1, korak C): jedan redak po pojavi znaka X na desnoj strani. */
+  function followWhy(g) {
+    var rows = [];
+    function setTxt(o) { return '{' + order(g, o).join(', ') + '}'; }
+    g.N.forEach(function (X) {
+      if (X === g.S) rows.push({ X: X, where: 'početni znak', right: '—', add: '⊥', self: false });
+      g.P.forEach(function (p, pi) {
+        p[1].forEach(function (x, k) {
+          if (x !== X) return;
+          var rest = p[1].slice(k + 1), desc = [], parts = [], allNul = true;
+          for (var i = 0; i < rest.length; i++) {
+            var y = rest[i];
+            if (!isN(y)) { desc.push(y); parts.push('{' + y + '}'); allNul = false; break; }
+            desc.push(y + (g.nul[y] ? ' (prazan)' : '')); parts.push('ZAPOČINJE(' + y + ')');
+            if (!g.nul[y]) { allNul = false; break; }
+          }
+          var where = '(' + (pi + 1) + ') ' + pstr(p);
+          if (!rest.length && p[0] === X) { rows.push({ X: X, where: where, right: 'ništa, vlastita produkcija', add: 'preskoči', self: true }); return; }
+          if (allNul) { desc.push('ništa'); parts.push('SLIJEDI(' + p[0] + ')'); }
+          var val = firstSeq(g, rest);
+          if (allNul) Object.keys(g.FO[p[0]]).forEach(function (a) { val[a] = true; });
+          var add = parts.length === 1 && parts[0][0] === '{' ? parts[0] : parts.join(' ∪ ') + ' = ' + setTxt(val);
+          rows.push({ X: X, where: where, right: desc.join(', pa '), add: add, self: false });
+        });
+      });
+    });
+    return rows;
+  }
+
   /* ---------- potisni automat (3.5) ---------- */
   function paTable(g) {
     var tprime = [];
@@ -388,7 +417,7 @@
 
   root.PPJParsers = {
     END: END, BOT: BOT, isN: isN, tokenize: tokenize, parseGrammar: parseGrammar, select: select, order: order,
-    classify: classify, pstr: pstr, paTable: paTable, actStr: actStr, paRun: paRun,
+    classify: classify, pstr: pstr, followWhy: followWhy, paTable: paTable, actStr: actStr, paRun: paRun,
     ppTable: ppTable, ppRun: ppRun, buildLR: buildLR, lrActStr: lrActStr, itemStr: itemStr, lrRun: lrRun, firstSeq: firstSeq
   };
 })(typeof window !== 'undefined' ? window : globalThis);
