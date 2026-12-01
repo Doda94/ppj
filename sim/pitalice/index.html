@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pitalice za međuispit — PPJ</title>
+<script src="../../assets/theme.js"></script>
+<link rel="stylesheet" href="../../assets/style.css">
+<style>
+  .chaps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chaps .btn .cnt { font: 600 11.5px var(--mono); color: var(--muted); margin-left: 4px; }
+  .chaps .btn[aria-pressed="true"] { background: var(--info-bg); border-color: var(--info-border); color: var(--info); }
+  .chaps .btn[aria-pressed="true"] .cnt { color: var(--info); }
+  .opts { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; margin-top: 10px; font-size: 13.5px; }
+  .opts label { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; color: var(--ink); font-size: 13.5px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13.5px; margin: 4px 0 6px; }
+  .stats b { font-family: var(--mono); }
+  .st-new b { color: var(--n-blue); }
+  .st-learn b { color: var(--n-red); }
+  .st-rev b { color: var(--n-green); }
+  .st-done b { color: var(--muted); }
+
+  .card { border: 1px solid var(--line); border-radius: var(--r-lg, 10px); background: var(--panel); box-shadow: var(--shadow-sm); padding: 16px 18px; min-height: 220px; display: flex; flex-direction: column; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .card-meta .spacer { flex: 1; }
+  .card-meta a { color: var(--muted); }
+  .q, .a { font-size: 17px; line-height: 1.55; overflow-wrap: anywhere; }
+  .a { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  .q table, .a table { border-collapse: collapse; margin: 8px 0; font-size: 14.5px; }
+  .q td, .q th, .a td, .a th { border: 1px solid var(--line); padding: 3px 8px; text-align: left; }
+  .card .callout { margin: 12px 0 0; font-size: 14px; }
+  .card-actions { margin-top: auto; padding-top: 16px; }
+  .grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .grades .btn { flex-direction: column; gap: 0; padding: 6px 4px; line-height: 1.25; }
+  .grades .btn small { font: 11.5px var(--mono); color: var(--muted); }
+  .grades .g1 { border-color: var(--err-border); color: var(--err); }
+  .grades .g2 { border-color: var(--warn-border); color: var(--warn); }
+  .grades .g3 { border-color: var(--ok-border); color: var(--ok); }
+  .grades .g4 { border-color: var(--info-border); color: var(--info); }
+  .secondary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .secondary .spacer { flex: 1; }
+  .reveal { width: 100%; justify-content: center; padding: 10px; font-size: 15px; }
+  .empty { text-align: center; padding: 18px 6px; }
+  .empty .big { font-size: 34px; }
+  .empty .row { justify-content: center; margin-top: 10px; }
+  @media (max-width: 520px) {
+    .grades { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .q, .a { font-size: 16px; }
+  }
+
+  .list-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .list-tools input[type=search] { flex: 1 1 220px; }
+  .list-tools select { width: auto; }
+  .clist { display: flex; flex-direction: column; gap: 4px; }
+  .citem { border: 1px solid var(--line-subtle); border-radius: var(--r-md); background: var(--panel); }
+  .citem > summary { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; cursor: pointer; list-style: none; font-size: 14px; }
+  .citem > summary::-webkit-details-marker { display: none; }
+  .citem .num { font: 12px var(--mono); color: var(--muted); min-width: 34px; }
+  .citem .qt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .citem[open] .qt { white-space: normal; }
+  .citem .cbody { padding: 0 10px 10px 52px; font-size: 14px; }
+  .citem .cbody .ans { padding: 6px 0; border-top: 1px dashed var(--line); margin-top: 4px; }
+  .citem .cbody .row { margin-top: 6px; }
+  .kb { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1>Pitalice za međuispit</h1>
+    <a class="btn popout" href="./" target="_blank" rel="noopener">↗ Otvori veći prikaz</a>
+  </div>
+  <p class="lead">Kartice iz Anki špila <code>PPJ.apkg</code> svedene na gradivo međuispita (poglavlja 1–4). Ponavljanje radi kao u Ankiju: ocijeniš koliko si dobro znao, a kartica se vraća za nekoliko minuta ili dana. Kad nešto sigurno znaš, označi to kao naučeno.</p>
+
+  <div class="callout info">
+    <span class="callout-icon" aria-hidden="true">🃏</span>
+    <div class="callout-body"><strong>Što radim ovdje?</strong> Odaberi cjeline, pročitaj pitanje i odgovori u glavi, pa klikni „Prikaži odgovor” i ocijeni se. Napredak se sprema u ovom pregledniku.</div>
+  </div>
+
+  <div class="panel">
+    <div class="chaps" id="chaps" role="group" aria-label="Cjeline"></div>
+    <div class="opts">
+      <div class="tabs" role="tablist" aria-label="Način" style="margin:0;border:0">
+        <button class="tab" type="button" role="tab" data-mode="srs" title="Kartice dolaze kad su na redu, kao u Ankiju">📅 Raspored (kao Anki)</button>
+        <button class="tab" type="button" role="tab" data-mode="cram" title="Prođi sve odabrane kartice dok ih ne znaš">🔁 Krug kroz sve</button>
+      </div>
+      <label><input type="checkbox" id="optShuffle"> nasumičan redoslijed</label>
+      <label><input type="checkbox" id="optDone"> uključi naučene</label>
+    </div>
+  </div>
+
+  <div class="stats" id="stats" aria-live="polite"></div>
+  <div class="progress" style="margin-bottom:12px"><div class="progress-bar" id="progBar"></div></div>
+
+  <div class="card" id="card" aria-live="polite"></div>
+  <p class="kb">Tipkovnica: <kbd>Razmak</kbd> prikaži odgovor / Dobro · <kbd>1</kbd>–<kbd>4</kbd> ocjena · <kbd>N</kbd> naučeno · <kbd>S</kbd> preskoči · <kbd>U</kbd> poništi</p>
+
+  <details class="toggle boxed" id="listToggle" style="margin-top:16px">
+    <summary>📋 Popis kartica i napredak</summary>
+    <div class="toggle-body">
+      <div class="list-tools">
+        <input type="search" id="search" placeholder="Traži u pitanjima i odgovorima…" aria-label="Traži">
+        <select id="statusFilter" aria-label="Status">
+          <option value="">svi statusi</option>
+          <option value="new">nove</option>
+          <option value="learn">u učenju</option>
+          <option value="rev">u ponavljanju</option>
+          <option value="done">naučene</option>
+        </select>
+      </div>
+      <div class="clist" id="clist"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn sm danger" type="button" id="bReset">Obriši sav napredak</button>
+        <span class="muted small" id="saveInfo"></span>
+      </div>
+    </div>
+  </details>
+
+  <p class="footer"><a href="../../index.html">← sve simulacije</a> · Izvor: Anki špil PPJ.apkg (186 kartica, ovdje 130 iz poglavlja 1–4). Kartice iz potpore izvođenju, međukoda, optimiranja i sustava obilježja (knjiga 4.4) nisu uključene.</p>
+</div>
+
+<script src="cards.js"></script>
+<script>
+'use strict';
+const CARDS = window.PPJ_CARDS || [];
+const BY_ID = new Map(CARDS.map(c => [c.id, c]));
+const CHAPTERS = {
+  1: { name: '1. Uvod', short: 'Uvod', color: 'blue', qg: 'https://www.notion.so/4221945b1f15810aadf9d94c99995689' },
+  2: { name: '2. Leksička analiza', short: 'Leksička', color: 'green', qg: 'https://www.notion.so/4221945b1f158105b44ccfcca998faf5' },
+  3: { name: '3. Sintaksna analiza', short: 'Sintaksna', color: 'purple', qg: 'https://www.notion.so/4251945b1f1581c4ba47f419c574f04b' },
+  4: { name: '4. Semantička analiza', short: 'Semantička', color: 'orange', qg: 'https://www.notion.so/4271945b1f1581c69f9cfa37c5718001' }
+};
+
+/* ---------- Pohrana ---------- */
+const KEY = 'ppj-pitalice-v1';
+const MIN = 60e3, DAY = 864e5;
+const STEPS = [1 * MIN, 10 * MIN];      // koraci učenja kao u Ankiju
+const RELEARN = 10 * MIN;
+const LEARN_AHEAD = 20 * MIN;
+
+let store = { cards: {}, prefs: {} };
+let storageOk = true;
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) store = Object.assign(store, JSON.parse(raw));
+} catch (e) { storageOk = false; }
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(store)); storageOk = true; }
+  catch (e) { storageOk = false; }
+}
+function st(id) {
+  return store.cards[id] || { s: 'new', step: 0, due: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0, done: false };
+}
+
+/* ---------- Postavke (URL ima prednost: ?c=1,3&m=cram) ---------- */
+const params = new URLSearchParams(location.search);
+let prefs = Object.assign({ chaps: [1, 2, 3, 4], mode: 'srs', shuffle: true, showDone: false }, store.prefs);
+if (params.get('c')) {
+  const c = params.get('c').split(',').map(Number).filter(n => CHAPTERS[n]);
+  if (c.length) prefs.chaps = c;
+}
+if (params.get('m') === 'cram' || params.get('m') === 'srs') prefs.mode = params.get('m');
+function savePrefs() { store.prefs = prefs; save(); }
+
+/* ---------- Raspored ---------- */
+function fmt(ms) {
+  if (ms < MIN) return '<1 min';
+  if (ms < 60 * MIN) return Math.round(ms / MIN) + ' min';
+  if (ms < DAY) return Math.round(ms / (60 * MIN)) + ' h';
+  const d = ms / DAY;
+  if (d < 30) return Math.round(d) + ' d';
+  if (d < 365) return (d / 30).toFixed(1).replace('.', ',') + ' mj';
+  return (d / 365).toFixed(1).replace('.', ',') + ' g';
+}
+
+// Vraća novo stanje kartice za ocjenu g (1 Ponovno, 2 Teško, 3 Dobro, 4 Lako).
+function schedule(s0, g, now) {
+  const s = Object.assign({}, s0);
+  s.reps++; s.last = now; s.grade = g;
+  if (s.s === 'new' || s.s === 'learn') {
+    const relearn = !!s.relearn;
+    if (g === 1) { s.s = 'learn'; s.step = 0; s.due = now + (relearn ? RELEARN : STEPS[0]); }
+    else if (g === 2) { s.s = 'learn'; s.due = now + (relearn ? RELEARN : (s.step === 0 ? (STEPS[0] + STEPS[1]) / 2 : STEPS[s.step])); }
+    else if (g === 3) {
+      const next = relearn ? STEPS.length : s.step + 1;
+      if (next >= STEPS.length) {
+        s.s = 'rev'; s.ivl = relearn ? Math.max(1, s.ivl) : 1; s.due = now + s.ivl * DAY; s.relearn = false; s.step = 0;
+      } else { s.s = 'learn'; s.step = next; s.due = now + STEPS[next]; }
+    } else {
+      s.s = 'rev'; s.ivl = relearn ? Math.max(2, s.ivl) : 4; s.due = now + s.ivl * DAY; s.relearn = false; s.step = 0;
+    }
+  } else { // rev
+    const late = Math.max(0, (now - s.due) / DAY);
+    if (g === 1) {
+      s.lapses++; s.ease = Math.max(1.3, s.ease - 0.2);
+      s.s = 'learn'; s.relearn = true; s.step = 0; s.ivl = Math.max(1, Math.round(s.ivl * 0.5));
+      s.due = now + RELEARN;
+    } else {
+      let ivl;
+      if (g === 2) { ivl = s.ivl * 1.2; s.ease = Math.max(1.3, s.ease - 0.15); }
+      else if (g === 3) { ivl = (s.ivl + late / 2) * s.ease; }
+      else { ivl = (s.ivl + late) * s.ease * 1.3; s.ease += 0.15; }
+      s.ivl = Math.max(s.ivl + 1, Math.round(ivl));
+      s.due = now + s.ivl * DAY;
+    }
+  }
+  return s;
+}
+function preview(s, g) {
+  const now = Date.now();
+  return fmt(schedule(s, g, now).due - now);
+}
+
+/* ---------- Odabir kartica ---------- */
+function inFilter(c) { return c.ch.some(x => prefs.chaps.includes(x)); }
+function pool() {
+  return CARDS.filter(c => inFilter(c) && (prefs.showDone || !st(c.id).done));
+}
+function seededOrder(list) {
+  // stabilan "nasumičan" redoslijed novih kartica (ne skače pri svakom renderu)
+  if (!store.seed) { store.seed = Math.floor(Math.random() * 1e9); save(); }
+  const h = id => { let x = store.seed ^ 0; for (const ch of id) x = Math.imul(x ^ ch.charCodeAt(0), 2654435761) >>> 0; return x; };
+  return list.slice().sort((a, b) => h(a.id) - h(b.id));
+}
+
+let cram = null;          // { queue: [ids], total, doneCount }
+let current = null;       // id kartice na ekranu
+let revealed = false;
+let history = [];         // za poništavanje
+let skipped = new Set();  // preskočene u ovoj sesiji (raspored)
+
+function srsNext() {
+  const now = Date.now();
+  const cards = pool();
+  const learnNow = cards.filter(c => st(c.id).s === 'learn' && st(c.id).due <= now).sort((a, b) => st(a.id).due - st(b.id).due);
+  const revNow = cards.filter(c => st(c.id).s === 'rev' && st(c.id).due <= now).sort((a, b) => st(a.id).due - st(b.id).due);
+  let fresh = cards.filter(c => st(c.id).s === 'new');
+  fresh = prefs.shuffle ? seededOrder(fresh) : fresh.sort((a, b) => a.n - b.n);
+  const learnAhead = cards.filter(c => st(c.id).s === 'learn' && st(c.id).due > now && st(c.id).due <= now + LEARN_AHEAD).sort((a, b) => st(a.id).due - st(b.id).due);
+  const order = [...learnNow, ...revNow, ...fresh, ...learnAhead];
+  const pick = order.find(c => !skipped.has(c.id)) || order[0];
+  return pick ? pick.id : null;
+}
+
+function buildCram() {
+  let ids = pool().map(c => c.id);
+  if (prefs.shuffle) ids = shuffle(ids); else ids.sort((a, b) => BY_ID.get(a).n - BY_ID.get(b).n);
+  cram = { queue: ids, total: ids.length, passed: 0 };
+}
+function shuffle(a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function nextCard() {
+  revealed = false;
+  if (prefs.mode === 'cram') {
+    if (!cram) buildCram();
+    current = cram.queue[0] || null;
+  } else {
+    current = srsNext();
+  }
+  render();
+}
+
+/* ---------- Akcije ---------- */
+function pushHistory() {
+  history.push({ id: current, prev: store.cards[current] ? Object.assign({}, store.cards[current]) : null,
+    cram: cram ? { queue: cram.queue.slice(), total: cram.total, passed: cram.passed } : null,
+    skipped: new Set(skipped) });
+  if (history.length > 50) history.shift();
+}
+function grade(g) {
+  if (!current || !revealed) return;
+  pushHistory();
+  const now = Date.now();
+  if (prefs.mode === 'cram') {
+    const s = st(current);
+    store.cards[current] = Object.assign({}, s, { grade: g, last: now, reps: s.reps + 1 });
+    cram.queue.shift();
+    if (g === 1) cram.queue.splice(Math.min(3, cram.queue.length), 0, current);
+    else if (g === 2) cram.queue.splice(Math.min(8, cram.queue.length), 0, current);
+    else cram.passed++;
+  } else {
+    store.cards[current] = schedule(st(current), g, now);
+    skipped.delete(current);
+  }
+  save();
+  nextCard();
+}
+function markDone(id, val) {
+  id = id || current;
+  if (!id) return;
+  if (id === current) pushHistory();
+  const s = st(id);
+  store.cards[id] = Object.assign({}, s, { done: val !== undefined ? val : !s.done });
+  if (cram && store.cards[id].done) {
+    const i = cram.queue.indexOf(id);
+    if (i >= 0) { cram.queue.splice(i, 1); cram.passed++; }
+  }
+  save();
+  if (id === current) nextCard(); else { render(); }
+}
+function skip() {
+  if (!current) return;
+  pushHistory();
+  if (prefs.mode === 'cram') { cram.queue.push(cram.queue.shift()); }
+  else skipped.add(current);
+  nextCard();
+}
+function undo() {
+  const h = history.pop();
+  if (!h) return;
+  if (h.prev) store.cards[h.id] = h.prev; else delete store.cards[h.id];
+  if (h.cram) cram = h.cram;
+  skipped = h.skipped;
+  save();
+  current = h.id; revealed = false;
+  render();
+}
+
+/* ---------- Prikaz ---------- */
+const $ = id => document.getElementById(id);
+function chapTags(c) {
+  return c.ch.map(x => `<span class="tag ${CHAPTERS[x].color}">${CHAPTERS[x].name}</span>`).join(' ');
+}
+function statusOf(id) {
+  const s = st(id);
+  if (s.done) return 'done';
+  return s.s;
+}
+const STATUS_LABEL = { new: ['Nova', 'info'], learn: ['U učenju', 'err'], rev: ['Ponavljanje', 'ok'], done: ['Naučeno ✓', ''] };
+
+function renderChaps() {
+  const box = $('chaps');
+  const counts = id => CARDS.filter(c => c.ch.includes(id)).length;
+  box.innerHTML = '<span class="muted small" style="margin-right:4px">Cjeline:</span>' +
+    Object.entries(CHAPTERS).map(([k, v]) =>
+      `<button class="btn sm" type="button" data-ch="${k}" aria-pressed="${prefs.chaps.includes(+k)}">${v.name}<span class="cnt">${counts(+k)}</span></button>`).join('') +
+    `<button class="btn sm ghost" type="button" data-ch="all">Sve</button>`;
+}
+
+function renderStats() {
+  const now = Date.now();
+  const sel = CARDS.filter(inFilter);
+  let nw = 0, ln = 0, rv = 0, dn = 0, due = 0;
+  for (const c of sel) {
+    const s = st(c.id);
+    if (s.done) { dn++; continue; }
+    if (s.s === 'new') nw++;
+    else if (s.s === 'learn') { ln++; if (s.due <= now + LEARN_AHEAD) due++; }
+    else { rv++; if (s.due <= now) due++; }
+  }
+  let html = `<span class="st-new">Nove <b>${nw}</b></span><span class="st-learn">U učenju <b>${ln}</b></span>` +
+    `<span class="st-rev">Ponavljanje <b>${rv}</b></span><span class="st-done">Naučeno <b>${dn}</b> / ${sel.length}</span>`;
+  if (prefs.mode === 'cram' && cram) html += `<span class="muted">· Krug: <b>${cram.passed}</b> / ${cram.total}</span>`;
+  else html += `<span class="muted">· Za sada na redu: <b>${nw + due}</b></span>`;
+  $('stats').innerHTML = html;
+  const pct = prefs.mode === 'cram' && cram ? (cram.total ? cram.passed / cram.total : 1)
+    : (sel.length ? (dn + rv) / sel.length : 0);
+  $('progBar').style.width = Math.round(pct * 100) + '%';
+}
+
+function renderCard() {
+  const el = $('card');
+  if (!current) {
+    const now = Date.now();
+    const nextLearn = pool().map(c => st(c.id)).filter(s => s.s === 'learn').map(s => s.due).sort((a, b) => a - b)[0];
+    const nextRev = pool().map(c => st(c.id)).filter(s => s.s === 'rev').map(s => s.due).sort((a, b) => a - b)[0];
+    let msg;
+    if (!prefs.chaps.length) msg = 'Odaberi barem jednu cjelinu.';
+    else if (!pool().length) msg = 'Sve kartice iz odabranih cjelina označene su kao naučene. 🎉 Uključi „uključi naučene” za ponavljanje.';
+    else if (prefs.mode === 'cram') msg = 'Krug je gotov — sve odabrane kartice ocijenjene su kao „Dobro” ili „Lako”. 🎉';
+    else {
+      const n = nextLearn || nextRev;
+      msg = 'Za sada nema kartica na redu. 🎉' + (n ? ` Sljedeća dolazi za <b>${fmt(n - now)}</b>.` : '') +
+        '<br><span class="muted small">Prije ispita prođi „Krug kroz sve” da vidiš i one zakazane za sutra.</span>';
+    }
+    el.innerHTML = `<div class="empty"><div class="big" aria-hidden="true">✅</div><p>${msg}</p><div class="row">` +
+      (prefs.mode === 'cram' && pool().length ? '<button class="btn primary" type="button" data-act="newround">🔁 Novi krug</button>' : '') +
+      (prefs.mode === 'srs' && pool().length ? '<button class="btn primary" type="button" data-act="tocram">🔁 Krug kroz sve odabrane</button>' : '') +
+      (history.length ? '<button class="btn" type="button" data-act="undo">↶ Poništi zadnje</button>' : '') +
+      '</div></div>';
+    return;
+  }
+  const c = BY_ID.get(current);
+  const s = st(current);
+  const [lab, cls] = STATUS_LABEL[statusOf(current)];
+  const qg = c.ch.map(x => `<a href="${CHAPTERS[x].qg}" target="_blank" rel="noopener">Quick Guide ↗</a>`)[0];
+  let h = `<div class="card-meta">${chapTags(c)}<span class="badge ${cls}">${lab}</span>` +
+    (s.lapses ? `<span title="Koliko si puta zaboravio">↺ ${s.lapses}</span>` : '') +
+    `<span class="spacer"></span><span class="mono">Anki #${c.n}</span> · ${qg}</div>` +
+    `<div class="q">${c.q}</div>`;
+  if (!revealed) {
+    h += `<div class="card-actions"><button class="btn primary reveal" type="button" data-act="reveal">Prikaži odgovor <kbd>Razmak</kbd></button>` +
+      `<div class="secondary"><button class="btn sm ghost" type="button" data-act="skip">⏭ Preskoči</button>` +
+      `<span class="spacer"></span>` +
+      (history.length ? `<button class="btn sm ghost" type="button" data-act="undo">↶ Poništi</button>` : '') +
+      `<button class="btn sm" type="button" data-act="done">${s.done ? '↩ Vrati u učenje' : '✓ Naučeno'}</button></div></div>`;
+  } else {
+    h += `<div class="a">${c.a}</div>`;
+    if (c.note) h += `<div class="callout warn"><span class="callout-icon" aria-hidden="true">⚠️</span><div class="callout-body">${c.note}</div></div>`;
+    const lbl = prefs.mode === 'cram'
+      ? ['za 3 kartice', 'za 8 kartica', 'gotovo', 'gotovo']
+      : [1, 2, 3, 4].map(g => preview(s, g));
+    h += `<div class="card-actions"><div class="grades">` +
+      ['Ponovno', 'Teško', 'Dobro', 'Lako'].map((t, i) =>
+        `<button class="btn g${i + 1}" type="button" data-grade="${i + 1}">${t} <small>${lbl[i]}</small></button>`).join('') +
+      `</div><div class="secondary"><span class="muted small">Tipke 1–4</span><span class="spacer"></span>` +
+      (history.length ? `<button class="btn sm ghost" type="button" data-act="undo">↶ Poništi</button>` : '') +
+      `<button class="btn sm" type="button" data-act="done" title="Makni iz ponavljanja">${s.done ? '↩ Vrati u učenje' : '✓ Naučeno — ne prikazuj više'}</button></div></div>`;
+  }
+  el.innerHTML = h;
+}
+
+function renderList() {
+  if (!$('listToggle').open) return;
+  const q = $('search').value.trim().toLowerCase();
+  const sf = $('statusFilter').value;
+  const strip = s => s.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  const rows = CARDS.filter(inFilter).filter(c => {
+    if (sf && statusOf(c.id) !== sf) return false;
+    if (q && !(strip(c.q) + ' ' + strip(c.a)).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  $('clist').innerHTML = rows.length ? rows.map(c => {
+    const s = st(c.id);
+    const [lab, cls] = STATUS_LABEL[statusOf(c.id)];
+    const extra = s.s === 'rev' && !s.done ? ` · sljedeće za ${fmt(Math.max(0, s.due - Date.now()))}` : '';
+    return `<details class="citem"><summary><span class="num">#${c.n}</span><span class="qt">${strip(c.q)}</span>` +
+      `<span class="badge ${cls}">${lab}</span></summary><div class="cbody">${chapTags(c)}<div style="margin-top:6px">${c.q}</div>` +
+      `<div class="ans"><b>Odgovor:</b> ${c.a}</div>` +
+      (c.note ? `<div class="callout warn" style="margin:6px 0"><span class="callout-icon">⚠️</span><div class="callout-body">${c.note}</div></div>` : '') +
+      `<div class="row"><button class="btn sm" type="button" data-toggle-done="${c.id}">${s.done ? '↩ Vrati u učenje' : '✓ Označi naučeno'}</button>` +
+      `<button class="btn sm ghost" type="button" data-reset-card="${c.id}">Resetiraj karticu</button>` +
+      `<span class="muted small">${s.reps ? 'Ponavljanja: ' + s.reps + extra : ''}</span></div></div></details>`;
+  }).join('') : '<p class="muted">Nema kartica za ovaj filter.</p>';
+  $('saveInfo').textContent = storageOk ? 'Napredak se sprema u ovom pregledniku (localStorage).' : 'Preglednik ne dopušta spremanje — napredak vrijedi samo dok je stranica otvorena.';
+}
+
+function renderModeTabs() {
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    const on = b.dataset.mode === prefs.mode;
+    b.classList.toggle('active', on); b.setAttribute('aria-selected', on);
+  });
+  $('optShuffle').checked = prefs.shuffle;
+  $('optDone').checked = prefs.showDone;
+}
+
+function render() {
+  renderChaps(); renderModeTabs(); renderStats(); renderCard(); renderList();
+}
+
+/* ---------- Događaji ---------- */
+function filtersChanged() {
+  savePrefs(); cram = null; skipped.clear(); history = []; nextCard();
+}
+$('chaps').addEventListener('click', e => {
+  const b = e.target.closest('[data-ch]');
+  if (!b) return;
+  const v = b.dataset.ch;
+  if (v === 'all') prefs.chaps = [1, 2, 3, 4];
+  else {
+    const n = +v;
+    prefs.chaps = prefs.chaps.includes(n) ? prefs.chaps.filter(x => x !== n) : [...prefs.chaps, n].sort();
+  }
+  filtersChanged();
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => {
+  if (prefs.mode === b.dataset.mode) return;
+  prefs.mode = b.dataset.mode; filtersChanged();
+}));
+$('optShuffle').addEventListener('change', e => { prefs.shuffle = e.target.checked; filtersChanged(); });
+$('optDone').addEventListener('change', e => { prefs.showDone = e.target.checked; filtersChanged(); });
+
+$('card').addEventListener('click', e => {
+  const g = e.target.closest('[data-grade]');
+  if (g) return grade(+g.dataset.grade);
+  const a = e.target.closest('[data-act]');
+  if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'reveal') { revealed = true; renderCard(); }
+  else if (act === 'skip') skip();
+  else if (act === 'undo') undo();
+  else if (act === 'done') markDone();
+  else if (act === 'newround') { cram = null; nextCard(); }
+  else if (act === 'tocram') { prefs.mode = 'cram'; filtersChanged(); }
+});
+
+$('listToggle').addEventListener('toggle', renderList);
+$('search').addEventListener('input', renderList);
+$('statusFilter').addEventListener('change', renderList);
+$('clist').addEventListener('click', e => {
+  const t = e.target.closest('[data-toggle-done]');
+  if (t) { markDone(t.dataset.toggleDone); if (!current) nextCard(); return; }
+  const r = e.target.closest('[data-reset-card]');
+  if (r) { delete store.cards[r.dataset.resetCard]; save(); if (r.dataset.resetCard === current) nextCard(); else render(); }
+});
+$('bReset').addEventListener('click', () => {
+  if (!confirm('Obrisati napredak za svih ' + CARDS.length + ' kartica? To se ne može poništiti.')) return;
+  store.cards = {}; save(); cram = null; history = []; skipped.clear(); nextCard();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input, textarea, select, summary') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === ' ' || k === 'enter') {
+    if (!current) return;
+    e.preventDefault();
+    if (!revealed) { revealed = true; renderCard(); } else grade(3);
+  } else if (['1', '2', '3', '4'].includes(k)) { if (revealed) grade(+k); }
+  else if (k === 'n') markDone();
+  else if (k === 's') skip();
+  else if (k === 'u' || k === 'z') undo();
+});
+
+// Kartice u učenju dolaze za nekoliko minuta: osvježi prazan ekran i brojače.
+setInterval(() => {
+  if (!current && prefs.mode === 'srs') nextCard(); else renderStats();
+}, 15000);
+
+nextCard();
+</script>
+</body>
+</html>
